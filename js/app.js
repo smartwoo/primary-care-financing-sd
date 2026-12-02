@@ -27,98 +27,115 @@ const state = {
 const GOAL_DEFS = [
   {
     goalNum: 1,
-    tag: 'GOAL 1 · MINIMIZE ONSET',
+    tag: 'BOT 1 · DISEASE INCIDENCE',
     options: {
       annual_t2dm_onset_rate_per_1000_at_risk: {
-        label: '1. Minimize Preventable T2DM Onset (/1,000/yr)',
+        label: 'Annual T2DM Onset Rate (cases / 1,000 / yr)',
+        yTitle: 'Cases / 1,000 / yr',
         scale: 1, dec: 2, suffix: '', color: '#1D4ED8'
       },
       monthly_new_t2dm_onset: {
-        label: '1b. Monthly New T2DM Cases (k people/mo)',
+        label: 'Monthly New T2DM Onset (thousand people / mo)',
+        yTitle: 'Thousand people / mo',
         scale: 1e-3, dec: 1, suffix: 'k', color: '#2563EB'
       },
       cumulative_new_t2dm_onset: {
-        label: '1c. Cumulative New T2DM Onset (Million)',
+        label: 'Cumulative New T2DM Onset (million people)',
+        yTitle: 'Million people',
         scale: 1e-6, dec: 2, suffix: 'M', color: '#1E40AF'
       }
     }
   },
   {
     goalNum: 2,
-    tag: 'GOAL 2 · MINIMIZE PC COMPLICATIONS',
+    tag: 'BOT 2 · PRIMARY CARE COMPLICATIONS',
     options: {
       pc_complication_rate_per_1000_per_year: {
-        label: '2. Minimize Complications in PC (/1,000 PC/yr)',
+        label: 'PC Complication Incidence Rate (episodes / 1,000 PC / yr)',
+        yTitle: 'Episodes / 1,000 PC / yr',
         scale: 1, dec: 1, suffix: '', color: '#047857'
       },
       gross_new_complications_in_pc: {
-        label: '2b. Monthly New Complications in PC (/mo)',
+        label: 'Monthly New PC Complications (people / mo)',
+        yTitle: 'People / month',
         scale: 1, dec: 0, suffix: '', color: '#059669'
       },
       monthly_dka_admissions: {
-        label: '2c. Preventable DKA Admissions (/mo)',
+        label: 'Preventable DKA Admissions (admissions / mo)',
+        yTitle: 'Admissions / month',
         scale: 1, dec: 0, suffix: '', color: '#B91C1C'
       },
       monthly_complication_episodes_all_settings: {
-        label: '2d. All-Settings Complications (k/mo)',
+        label: 'All-Settings Complication Episodes (thousand / mo)',
+        yTitle: 'Thousand episodes / mo',
         scale: 1e-3, dec: 2, suffix: 'k', color: '#DC2626'
       }
     }
   },
   {
     goalNum: 3,
-    tag: 'GOAL 3 · MINIMIZE BYPASSING',
+    tag: 'BOT 3 · HOSPITAL BYPASSING',
     options: {
       total_active_bypasser_patients: {
-        label: '3. Minimize Active Bypassers [Stock 5 + Sub 4] (M)',
+        label: 'Total Active Bypasser Patients [Stock 5 + Sub 4] (million)',
+        yTitle: 'Million people',
         scale: 1e-6, dec: 2, suffix: 'M', color: '#DC2626'
       },
       habitual_bypassers_uncomplicated_t2dm_in_hospital_opd: {
-        label: '3b. Habitual Bypassers [Stock 5] (Million)',
+        label: 'Habitual Bypassers in OPD [Stock 5] (million people)',
+        yTitle: 'Million people',
         scale: 1e-6, dec: 2, suffix: 'M', color: '#B91C1C'
       },
       episodic_bypassers_in_pc_panel: {
-        label: '3c. Episodic Walk-ins [Subset of Stock 4] (k)',
+        label: 'Episodic Walk-in Bypassers [Sub 4] (thousand people)',
+        yTitle: 'Thousand people',
         scale: 1e-3, dec: 0, suffix: 'k', color: '#EA580C'
       },
       monthly_hospital_bypass_visits: {
-        label: '3d. Monthly Hospital Bypass Visits (k/mo)',
+        label: 'Monthly Hospital Bypass Visits (thousand visits / mo)',
+        yTitle: 'Thousand visits / mo',
         scale: 1e-3, dec: 0, suffix: 'k', color: '#D97706'
       }
     }
   },
   {
     goalNum: 4,
-    tag: 'GOAL 4 · MINIMIZE T2DM EXPENDITURE',
+    tag: 'BOT 4 · TOTAL T2DM EXPENDITURE',
     options: {
       total_monthly_t2dm_expenditure: {
-        label: '4. Minimize Total PC + Hospital Spending (B/mo)',
+        label: 'Total Monthly T2DM Expenditure: PC + Hospital (B baht/mo)',
+        yTitle: 'Billion baht / month',
         scale: 1e-9, dec: 2, suffix: 'B', color: '#0F172A'
       },
       pv_total_health_system_expenditure: {
-        label: '4b. Cumulative 40-Yr PV Expenditure (Trillion)',
+        label: 'Cumulative Discounted PV Expenditure (trillion baht)',
+        yTitle: 'Trillion baht (PV)',
         scale: 1e-12, dec: 2, suffix: 'T', color: '#1E293B'
       },
       hospital_total_expenditure_monthly: {
-        label: '4c. Monthly Hospital T2DM Spending (B/mo)',
+        label: 'Monthly Hospital T2DM Expenditure (billion baht / mo)',
+        yTitle: 'Billion baht / month',
         scale: 1e-9, dec: 2, suffix: 'B', color: '#7F1D1D'
       }
     }
   },
   {
     goalNum: 5,
-    tag: 'GOAL 5 · ลดค่าใช้จ่ายจากการลด BYPASSING',
+    tag: 'BOT 5 · EXCESS BYPASSING EXPENDITURE',
     options: {
       excess_expenditure_from_bypassing_monthly: {
-        label: '5. Minimize Excess Cost from Bypassing (M baht/mo)',
+        label: 'Monthly Excess Expenditure from Bypassing (M baht/mo)',
+        yTitle: 'Million baht / month',
         scale: 1e-6, dec: 0, suffix: 'M', color: '#BE123C'
       },
       hospital_bypass_opd_cost_monthly: {
-        label: '5b. Total Hospital Bypass OPD Spending (M baht/mo)',
+        label: 'Monthly Hospital Bypass OPD Expenditure (M baht/mo)',
+        yTitle: 'Million baht / month',
         scale: 1e-6, dec: 0, suffix: 'M', color: '#D97706'
       },
       pv_excess_bypass_expenditure: {
-        label: '5c. Cumulative PV Excess Bypass Cost (B baht)',
+        label: 'Cumulative PV Excess Bypass Expenditure (B baht)',
+        yTitle: 'Billion baht (PV)',
         scale: 1e-9, dec: 1, suffix: 'B', color: '#9F1239'
       }
     }
@@ -126,8 +143,8 @@ const GOAL_DEFS = [
 ];
 
 const EXTRA_METRICS = {
-  hospital_bypass_opd_cost_monthly: { scale: 1e-6, dec: 0, suffix: 'M', color: '#D97706' },
-  esrd_patients_in_specialist_care: { scale: 1e-3, dec: 1, suffix: 'k', color: '#7F1D1D' }
+  hospital_bypass_opd_cost_monthly: { yTitle: 'Million baht / month', scale: 1e-6, dec: 0, suffix: 'M', color: '#D97706' },
+  esrd_patients_in_specialist_care: { yTitle: 'Thousand people', scale: 1e-3, dec: 1, suffix: 'k', color: '#7F1D1D' }
 };
 
 const KNOB_CONFIGS = [
@@ -324,8 +341,8 @@ function renderMinimizationChart(containerId, footerId, pillId, varKey, meta) {
   const host = document.getElementById(containerId);
   if (!host || !meta) return;
 
-  const W = 400, H = 178;
-  const padL = 46, padR = 12, padT = 10, padB = 24;
+  const W = 410, H = 186;
+  const padL = 62, padR = 12, padT = 10, padB = 32;
   const gw = W - padL - padR, gh = H - padT - padB;
 
   let maxV = 0;
@@ -347,7 +364,6 @@ function renderMinimizationChart(containerId, footerId, pillId, varKey, meta) {
   const bauPtsStr = bauXY.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   const simPtsStr = simXY.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
 
-  // Polygon between BAU curve and Sim curve showing the minimized/saved wedge!
   const wedgePts = [
     ...bauXY.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`),
     ...[...simXY].reverse().map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)
@@ -363,8 +379,12 @@ function renderMinimizationChart(containerId, footerId, pillId, varKey, meta) {
 
   for (const yr of [2026, 2036, 2046, 2056, 2066]) {
     const xp = padL + ((yr - 2026) / 40) * gw;
-    grid += `<text x="${xp.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="#64748B">${yr}</text>`;
+    grid += `<text x="${xp.toFixed(1)}" y="${padT + gh + 14}" text-anchor="middle" font-size="9.5" fill="#64748B">${yr}</text>`;
   }
+
+  const yMid = (padT + gh / 2).toFixed(1);
+  const xMid = (padL + gw / 2).toFixed(1);
+  const yUnitLabel = meta.yTitle || '';
 
   const bauEnd = currentBauCustom[currentBauCustom.length - 1][varKey] * meta.scale;
   const simEnd = currentSeries[currentSeries.length - 1][varKey] * meta.scale;
@@ -375,6 +395,8 @@ function renderMinimizationChart(containerId, footerId, pillId, varKey, meta) {
   host.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}">
       ${grid}
+      <text x="12" y="${yMid}" transform="rotate(-90, 12, ${yMid})" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${yUnitLabel}</text>
+      <text x="${xMid}" y="${H - 3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">Calendar year</text>
       <polygon points="${wedgePts}" fill="${wedgeFill}"/>
       <rect x="${padL}" y="${padT}" width="${gw}" height="${gh}" fill="none" stroke="#CBD5E1" stroke-width="1"/>
       <polyline fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" points="${bauPtsStr}"/>
@@ -495,7 +517,202 @@ function renderBypasserSFD() {
       <rect x="30" y="395" width="490" height="98" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
       <text x="48" y="420" font-size="12" font-weight="800" fill="#991B1B">YEAR ${Math.round(snap.year)} BYPASSERS &amp; EXCESS BYPASS COST (Goals 3 &amp; 5):</text>
       <text x="48" y="448" font-size="20" font-weight="800" fill="#DC2626" font-family="JetBrains Mono, monospace">${fmtM(snap.total_active_bypasser_patients)} people · ${(snap.excess_expenditure_from_bypassing_monthly / 1e6).toFixed(0)}M baht/mo excess</text>
-      <text x="48" y="474" font-size="11.5" fill="#475569">Patient trust: ${(snap.patient_trust_in_primary_care * 100).toFixed(0)}% · POCT teams: ${(snap.poct_equipped_team_share * 100).toFixed(0)}% · Cross-setting integration: ${(snap.cross_setting_care_integration * 100).toFixed(0)}%</text>
+      <text x="48" y="474" font-size="11.5" fill="#475569">Patient trust: ${(snap.patient_trust_in_primary_care * 100).toFixed(0)}% · Provider trust: ${(snap.provider_trust_in_primary_care * 100).toFixed(0)}% · Commitment: ${(snap.first_contact_commitment_to_pc * 100).toFixed(0)}%</text>
+    </svg>
+  `;
+}
+
+function renderSynthesizedCLD() {
+  const host = document.getElementById('cld-live-svg');
+  if (!host || !currentSeries.length) return;
+  const idx = Math.min(currentSeries.length - 1, Math.max(0, Math.round(((state.scrubYear - 2026) * 12) / SAVE_STEP)));
+  const s = currentSeries[idx];
+  const pct = v => `${(v * 100).toFixed(0)}%`;
+
+  host.innerHTML = `
+    <svg viewBox="0 0 1280 620" style="width:100%; height:auto; display:block;">
+      <defs>
+        <marker id="cld-pos" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+        </marker>
+        <marker id="cld-neg" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+        </marker>
+      </defs>
+
+      <!-- Financing Levers Box (Left) -->
+      <rect x="16" y="18" width="248" height="584" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="140" y="42" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">5 INTEGRATED FINANCING LEVERS</text>
+      <text x="140" y="57" text-anchor="middle" font-size="10" fill="#64748B">(Capital Investment + Service Improvement)</text>
+
+      <rect x="28" y="76" width="224" height="68" rx="6" fill="#EFF6FF" stroke="#0057B8" stroke-width="1.5"/>
+      <text x="140" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#0057B8">Policy #1: Clinic &amp; POCT CapEx</text>
+      <text x="140" y="115" text-anchor="middle" font-size="10" fill="#334155">POCT ready: ${pct(s.poct_equipped_team_share)} · Modern: ${pct(s.modernized_clinic_share)}</text>
+      <text x="140" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0057B8">${state.p1On ? (state.p1Budget / 1e9).toFixed(1) + 'B/yr' : 'OFF (BAU)'}</text>
+
+      <rect x="28" y="166" width="224" height="74" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.5"/>
+      <text x="140" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">Policy #2: Workforce &amp; Outreach</text>
+      <text x="140" y="205" text-anchor="middle" font-size="10" fill="#334155">Active PC Teams: ${Math.round(s.active_multidisciplinary_pc_teams).toLocaleString()} / 6,700</text>
+      <text x="140" y="223" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">${state.p2On ? (state.p2Budget / 1e9).toFixed(1) + 'B/yr' : 'OFF (5,123 BAU)'}</text>
+
+      <rect x="28" y="262" width="224" height="74" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+      <text x="140" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">Policy #3: Blended CDE &amp; DSMS</text>
+      <text x="140" y="301" text-anchor="middle" font-size="10" fill="#334155">IFG DPP: ${pct(s.ifg_prevention_coverage)} · DSMS: ${pct(s.pc_dsms_coverage)}</text>
+      <text x="140" y="319" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">${state.p3On ? (state.p3Budget / 1e9).toFixed(1) + 'B/yr' : 'OFF (BAU)'}</text>
+
+      <rect x="28" y="358" width="224" height="82" rx="6" fill="#FAF5FF" stroke="#6D28D9" stroke-width="1.5"/>
+      <text x="140" y="380" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">Policies #4 &amp; #5: Shared EMR</text>
+      <text x="140" y="395" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">&amp; Whole-Journey Pathway VBP</text>
+      <text x="140" y="413" text-anchor="middle" font-size="10" fill="#334155">Network Integration: ${pct(s.cross_setting_care_integration)}</text>
+      <text x="140" y="430" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">${state.p4On ? (state.p4Budget / 1e9).toFixed(1) + 'B/yr' : 'OFF (Siloed DRG)'}</text>
+
+      <rect x="28" y="462" width="224" height="122" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+      <text x="140" y="484" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E293B">CLD LINK POLARITY LEGEND</text>
+      <line x1="44" y1="506" x2="88" y2="506" stroke="#0284C7" stroke-width="2.5" marker-end="url(#cld-pos)"/>
+      <text x="98" y="510" font-size="10.5" fill="#0284C7" font-weight="700">(+) Same-direction causal link</text>
+      <line x1="44" y1="532" x2="88" y2="532" stroke="#E11D48" stroke-width="2.5" marker-end="url(#cld-neg)"/>
+      <text x="98" y="536" font-size="10.5" fill="#E11D48" font-weight="700">(−) Opposite-direction link</text>
+      <text x="44" y="562" font-size="10" fill="#475569">‖  Accumulation / perception delay</text>
+      <text x="44" y="577" font-size="10" fill="#475569">Values shown at Year ${Math.round(s.year)}</text>
+
+      <!-- Curved Zero-Crossing Causal Links -->
+      <!-- R1 Circle (Center: PHC Engagement -> Quality -> Control -> Patient Trust -> Engagement) -->
+      <path d="M 605 430 Q 690 455 765 430" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="688" y="456" font-size="12" font-weight="800" fill="#0284C7">+</text>
+      <path d="M 825 395 Q 855 340 825 288" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="850" y="345" font-size="11.5" font-weight="800" fill="#0284C7">+ ‖</text>
+      <path d="M 755 258 Q 685 232 612 258" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="680" y="238" font-size="11.5" font-weight="800" fill="#0284C7">+ ‖</text>
+      <path d="M 560 290 Q 535 345 560 395" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="532" y="346" font-size="12" font-weight="800" fill="#0284C7">+</text>
+
+      <!-- R2 Loop (Patient Trust -> First-Contact Commitment -> PHC Engagement) -->
+      <path d="M 505 272 Q 415 295 395 345" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="425" y="294" font-size="11.5" font-weight="800" fill="#0284C7">+ ‖</text>
+      <path d="M 415 392 Q 455 432 508 426" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="452" y="432" font-size="12" font-weight="800" fill="#0284C7">+</text>
+
+      <!-- B1 Loop (PHC Engagement -> PC Workload -> Rushed Visits -> Quality) -->
+      <path d="M 585 445 Q 620 515 665 545" fill="none" stroke="#0284C7" stroke-width="2.3" marker-end="url(#cld-pos)"/>
+      <text x="605" y="512" font-size="11.5" font-weight="800" fill="#0284C7">+ ‖</text>
+      <path d="M 745 545 Q 795 510 812 446" fill="none" stroke="#E11D48" stroke-width="2.4" marker-end="url(#cld-neg)"/>
+      <text x="795" y="512" font-size="13" font-weight="800" fill="#E11D48">−</text>
+      <!-- PC Capacity relieves Workload -->
+      <path d="M 465 558 Q 555 582 640 562" fill="none" stroke="#E11D48" stroke-width="2.3" marker-end="url(#cld-neg)"/>
+      <text x="552" y="586" font-size="13" font-weight="800" fill="#E11D48">−</text>
+
+      <!-- R3 / R4 Loop (Shifting the Burden: Low Trust -> Bypassing -> Non-PHC Advantage -> Erodes Commitment) -->
+      <path d="M 580 242 Q 618 196 645 162" fill="none" stroke="#E11D48" stroke-width="2.4" marker-end="url(#cld-neg)"/>
+      <text x="624" y="205" font-size="13" font-weight="800" fill="#E11D48">−</text>
+      <path d="M 668 128 Q 675 98 682 78" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="686" y="108" font-size="11.5" font-weight="800" fill="#0284C7">+</text>
+      <path d="M 615 62 Q 475 78 425 148" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="498" y="78" font-size="12" font-weight="800" fill="#0284C7">+</text>
+      <path d="M 392 192 Q 362 268 378 342" fill="none" stroke="#E11D48" stroke-width="2.4" marker-end="url(#cld-neg)"/>
+      <text x="352" y="272" font-size="12.5" font-weight="800" fill="#E11D48">− ‖</text>
+
+      <!-- B3 Loop (Hospital Bypassers -> Hospital Congestion -> Hospital Adequacy) -->
+      <path d="M 775 56 Q 885 35 975 56" fill="none" stroke="#0284C7" stroke-width="2.3" marker-end="url(#cld-pos)"/>
+      <text x="875" y="38" font-size="11.5" font-weight="800" fill="#0284C7">+ ‖</text>
+      <path d="M 1015 86 Q 975 128 925 144" fill="none" stroke="#E11D48" stroke-width="2.3" marker-end="url(#cld-neg)"/>
+      <text x="982" y="128" font-size="13" font-weight="800" fill="#E11D48">−</text>
+      <path d="M 835 144 Q 775 118 738 82" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#cld-pos)"/>
+      <text x="772" y="125" font-size="12" font-weight="800" fill="#0284C7">+</text>
+
+      <!-- B5 & R5 Loops (Controlled PC -> Provider Trust -> Counter-Referral vs Hospital Case Retention) -->
+      <path d="M 885 268 Q 945 250 1002 268" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#cld-pos)"/>
+      <text x="942" y="250" font-size="11.5" font-weight="800" fill="#0284C7">+ ‖</text>
+      <path d="M 1028 248 Q 985 212 945 198" fill="none" stroke="#0284C7" stroke-width="2.3" marker-end="url(#cld-pos)"/>
+      <text x="992" y="216" font-size="12" font-weight="800" fill="#0284C7">+</text>
+      <path d="M 855 186 Q 765 145 722 84" fill="none" stroke="#E11D48" stroke-width="2.3" marker-end="url(#cld-neg)"/>
+      <text x="775" y="158" font-size="13" font-weight="800" fill="#E11D48">−</text>
+
+      <!-- R5 Case Retention -->
+      <path d="M 1105 252 Q 1152 218 1168 182" fill="none" stroke="#E11D48" stroke-width="2.3" marker-end="url(#cld-neg)"/>
+      <text x="1152" y="224" font-size="13" font-weight="800" fill="#E11D48">−</text>
+      <path d="M 1165 142 Q 1135 98 1085 76" fill="none" stroke="#0284C7" stroke-width="2.3" marker-end="url(#cld-pos)"/>
+      <text x="1142" y="102" font-size="12" font-weight="800" fill="#0284C7">+</text>
+
+      <!-- B6 & R6 Specialist Consultation Openness -->
+      <path d="M 1085 294 Q 1125 345 1135 395" fill="none" stroke="#0284C7" stroke-width="2.3" marker-end="url(#cld-pos)"/>
+      <text x="1124" y="348" font-size="12" font-weight="800" fill="#0284C7">+</text>
+      <path d="M 1095 72 Q 1265 195 1185 395" fill="none" stroke="#E11D48" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#cld-neg)"/>
+      <text x="1235" y="245" font-size="12.5" font-weight="800" fill="#E11D48">− (R6)</text>
+      <path d="M 1085 426 Q 965 452 885 426" fill="none" stroke="#0284C7" stroke-width="2.3" marker-end="url(#cld-pos)"/>
+      <text x="985" y="456" font-size="12" font-weight="800" fill="#0284C7">+</text>
+
+      <!-- Loop Indicator Badges -->
+      <text x="688" y="342" text-anchor="middle" font-size="12" font-weight="800" fill="#0284C7">↺ R1a/b: PHC Competence</text>
+      <text x="688" y="357" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284C7">&amp; Care Experience</text>
+      <text x="478" y="356" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2563EB">↺ R2: First-Contact</text>
+      <text x="698" y="498" text-anchor="middle" font-size="11.5" font-weight="800" fill="#E11D48">↻ B1: Load Saturation</text>
+      <text x="518" y="155" text-anchor="middle" font-size="11.5" font-weight="800" fill="#DC2626">↺ R3/R4: Non-PHC Addiction</text>
+      <text x="885" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#B91C1C">↻ B3: OPD Congestion</text>
+      <text x="905" y="226" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">↺ B5: Refer-Back</text>
+      <text x="1085" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#E11D48">↻ R5: Retention</text>
+      <text x="1015" y="372" text-anchor="middle" font-size="11" font-weight="800" fill="#0284C7">↻ B6: Tele-Consult</text>
+
+      <!-- CLD Variable Nodes (Text Pills with Live Simulated Values!) -->
+      <g font-family="Inter, sans-serif" text-anchor="middle">
+        <rect x="492" y="248" width="144" height="42" rx="6" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.8"/>
+        <text x="564" y="266" font-size="11" font-weight="800" fill="#6D28D9">Patient Trust in PC</text>
+        <text x="564" y="282" font-size="11" font-weight="700" fill="#1E293B">${pct(s.patient_trust_in_primary_care)}</text>
+
+        <rect x="302" y="348" width="154" height="42" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+        <text x="379" y="366" font-size="11" font-weight="800" fill="#1D4ED8">First-Contact Commit</text>
+        <text x="379" y="382" font-size="11" font-weight="700" fill="#1E293B">${pct(s.first_contact_commitment_to_pc)}</text>
+
+        <rect x="492" y="400" width="148" height="42" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>
+        <text x="566" y="418" font-size="11" font-weight="800" fill="#047857">Appropriate PC Panel</text>
+        <text x="566" y="434" font-size="11" font-weight="700" fill="#1E293B">${(s.appropriate_pc_panel_uncomplicated_t2dm / 1e6).toFixed(2)}M people</text>
+
+        <rect x="748" y="400" width="152" height="42" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+        <text x="824" y="418" font-size="11" font-weight="700" fill="#0F766E">PHC Care Quality</text>
+        <text x="824" y="434" font-size="11" font-weight="700" fill="#1E293B">Cap: ${pct(s.pc_clinical_capability)}</text>
+
+        <rect x="748" y="248" width="152" height="42" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>
+        <text x="824" y="266" font-size="11" font-weight="800" fill="#047857">Controlled Share in PC</text>
+        <text x="824" y="282" font-size="11" font-weight="700" fill="#1E293B">${pct(s.controlled_glycemic_share_in_pc)} HbA1c&lt;7%</text>
+
+        <rect x="632" y="538" width="146" height="42" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+        <text x="705" y="556" font-size="11" font-weight="700" fill="#B45309">PC Workload Pressure</text>
+        <text x="705" y="572" font-size="11" font-weight="700" fill="#1E293B">${s.pc_workload_pressure.toFixed(2)}x capacity</text>
+
+        <rect x="312" y="538" width="154" height="42" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>
+        <text x="389" y="556" font-size="11" font-weight="800" fill="#047857">Active PC Teams</text>
+        <text x="389" y="572" font-size="11" font-weight="700" fill="#1E293B">${Math.round(s.active_multidisciplinary_pc_teams).toLocaleString()} teams</text>
+
+        <text x="660" y="152" font-size="11" font-weight="700" fill="#EA580C">willingness to bypass PHC</text>
+
+        <rect x="612" y="40" width="166" height="42" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="695" y="58" font-size="11" font-weight="800" fill="#DC2626">Hospital Bypassers [3 &amp; 5]</text>
+        <text x="695" y="74" font-size="11" font-weight="700" fill="#991B1B">${(s.total_active_bypasser_patients / 1e6).toFixed(2)}M people</text>
+
+        <rect x="330" y="148" width="152" height="42" rx="6" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+        <text x="406" y="166" font-size="10.5" font-weight="700" fill="#BE123C">non-PHC value advantage</text>
+        <text x="406" y="182" font-size="11" font-weight="700" fill="#1E293B">${pct(s.perceived_non_phc_value_advantage)}</text>
+
+        <rect x="968" y="42" width="156" height="42" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6"/>
+        <text x="1046" y="60" font-size="11" font-weight="700" fill="#991B1B">Hospital OPD Workload</text>
+        <text x="1046" y="76" font-size="10.5" font-weight="700" fill="#1E293B">${(s.monthly_hospital_bypass_visits / 1e3).toFixed(0)}k bypass vis/mo</text>
+
+        <text x="882" y="154" font-size="10.5" font-weight="700" fill="#991B1B">hospital OPD adequacy (${pct(s.hospital_opd_adequacy)})</text>
+
+        <rect x="996" y="248" width="148" height="42" rx="6" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8"/>
+        <text x="1070" y="266" font-size="11" font-weight="800" fill="#0F766E">Provider Trust in PC</text>
+        <text x="1070" y="282" font-size="11" font-weight="700" fill="#1E293B">${pct(s.provider_trust_in_primary_care)}</text>
+
+        <text x="898" y="194" font-size="10.5" font-weight="700" fill="#047857">refer-back (${(s.counter_referring_bypassers_back_to_pc / 1e3).toFixed(1)}k/mo)</text>
+        <text x="1175" y="166" font-size="10.5" font-weight="700" fill="#DC2626">case retention in OPD</text>
+
+        <rect x="1072" y="400" width="164" height="42" rx="6" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6"/>
+        <text x="1154" y="418" font-size="11" font-weight="700" fill="#0369A1">specialist consult openness</text>
+        <text x="1154" y="434" font-size="11" font-weight="700" fill="#1E293B">${pct(s.specialist_consultation_openness)}</text>
+
+        <rect x="975" y="532" width="285" height="54" rx="6" fill="#F8FAFC" stroke="#7F1D1D" stroke-width="1.6"/>
+        <text x="1117" y="553" font-size="10.5" font-weight="800" fill="#7F1D1D">PRESERVED NECESSARY REFERRAL [Stock 7]</text>
+        <text x="1117" y="572" font-size="11" font-weight="700" fill="#1E293B">Specialist &amp; ESRD: ${(s.appropriate_specialist_care_complex_t2dm_and_esrd / 1e6).toFixed(2)}M (NOT Bypass)</text>
+      </g>
     </svg>
   `;
 }
@@ -562,11 +779,12 @@ function updateSimulation() {
     renderMinimizationChart(`goal-box-${idx}`, `goal-foot-${idx}`, `goal-pill-${idx}`, vKey, meta);
   });
 
-  // Tab 3 auxiliary charts
+  // Tab 4 auxiliary charts
   renderMinimizationChart('cost-chart-0', 'cost-foot-0', 'cost-pill-0', 'hospital_bypass_opd_cost_monthly', EXTRA_METRICS.hospital_bypass_opd_cost_monthly);
   renderMinimizationChart('cost-chart-1', 'cost-foot-1', 'cost-pill-1', 'esrd_patients_in_specialist_care', EXTRA_METRICS.esrd_patients_in_specialist_care);
 
   renderBypasserSFD();
+  renderSynthesizedCLD();
 }
 
 function initSelectorsAndTabs() {
@@ -651,6 +869,7 @@ function initSelectorsAndTabs() {
       state.scrubYear = parseInt(e.target.value, 10);
       if (scrubLbl) scrubLbl.textContent = state.scrubYear;
       renderBypasserSFD();
+      renderSynthesizedCLD();
     });
   }
 

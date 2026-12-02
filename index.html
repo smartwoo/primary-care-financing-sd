@@ -26,7 +26,9 @@
       <button id="btn-preset-fiscal" class="btn btn-emerald" title="Apply 9.0B baht/yr Fiscal Cost-Saving Optimum">Fiscal Opt (9B/yr)</button>
       <button id="btn-preset-nmb" class="btn btn-blue" title="Apply 12.0B baht/yr Max Health & Net Monetary Benefit Optimum">Max NMB Opt (12B/yr)</button>
       <button id="btn-auto-opt" class="btn btn-amber" title="Run live coordinate-ascent optimizer on current total budget">Optimize Knobs</button>
-      <a href="./models/Adequate%20Primary%20Care%20Financing%20-%20V64%20Sterman%20Simplified.stmx" download class="btn btn-stmx">Download .stmx</a>
+      <a href="./models/Adequate%20Primary%20Care%20Financing%20-%20V64%20Sterman%20Simplified.stmx" download class="btn btn-stmx">Download SFD (.stmx)</a>
+      <a href="./models/Adequate%20Primary%20Care%20Financing%20-%20Synthesized%20CLD.stmx" download class="btn btn-stmx" style="background:#4C1D95;">Download CLD (.stmx)</a>
+      <a href="./docs/Claude_Science_Evidence_Based_Parameter_Request_PCF_SD.md" download class="btn btn-ghost" title="Download Evidence-Based Parameter Request Markdown for Claude Science">Params (.md)</a>
     </div>
   </header>
 
@@ -34,9 +36,10 @@
   <nav class="nav-tabs" aria-label="Simulator views">
     <div class="tab-list">
       <button class="tab-btn active" data-target="panel-simulator">1. En-ROADS Policy Control Simulator</button>
-      <button class="tab-btn" data-target="panel-bypassers">2. Who Are the Bypassers? (Live Stock-Flow Map)</button>
-      <button class="tab-btn" data-target="panel-costs">3. Cost Breakdown &amp; 40-Yr Comparison</button>
-      <button class="tab-btn" data-target="panel-claude">4. Parameter List for Claude Science</button>
+      <button class="tab-btn" data-target="panel-cld">2. Synthesized CLD &amp; Dynamic Hypothesis</button>
+      <button class="tab-btn" data-target="panel-bypassers">3. Who Are the Bypassers? (Live SFD)</button>
+      <button class="tab-btn" data-target="panel-costs">4. Cost Breakdown &amp; 40-Yr Comparison</button>
+      <button class="tab-btn" data-target="panel-claude">5. Claude Science Parameter Brief (.md)</button>
     </div>
     <div class="legend-strip">
       <span class="legend-item"><span class="legend-line-bau"></span> Baseline (Policy #0: BAU)</span>
@@ -50,66 +53,66 @@
          =================================================================== -->
     <section id="panel-simulator" class="tab-panel active">
       <div class="enroads-upper">
-        <!-- GOAL 1 -->
+        <!-- BOT 1 -->
         <div class="chart-card">
           <div class="goal-badge-row">
-            <span class="goal-tag">Goal 1 · Minimize Onset</span>
+            <span class="goal-tag">BOT 1 · Disease Incidence</span>
             <span id="goal-pill-0" class="goal-delta-pill">-36.1% vs BAU</span>
           </div>
           <div class="chart-card-header">
-            <select id="goal-sel-0" class="chart-select" aria-label="Goal 1 metric"></select>
+            <select id="goal-sel-0" class="chart-select" aria-label="BOT 1 variable"></select>
           </div>
           <div id="goal-box-0" class="chart-svg-wrap"></div>
           <div id="goal-foot-0" class="chart-footer-stat"></div>
         </div>
 
-        <!-- GOAL 2 -->
+        <!-- BOT 2 -->
         <div class="chart-card">
           <div class="goal-badge-row">
-            <span class="goal-tag g2">Goal 2 · Minimize PC Complications</span>
+            <span class="goal-tag g2">BOT 2 · PC Complications</span>
             <span id="goal-pill-1" class="goal-delta-pill">-36.0% vs BAU</span>
           </div>
           <div class="chart-card-header">
-            <select id="goal-sel-1" class="chart-select" aria-label="Goal 2 metric"></select>
+            <select id="goal-sel-1" class="chart-select" aria-label="BOT 2 variable"></select>
           </div>
           <div id="goal-box-1" class="chart-svg-wrap"></div>
           <div id="goal-foot-1" class="chart-footer-stat"></div>
         </div>
 
-        <!-- GOAL 3 -->
+        <!-- BOT 3 -->
         <div class="chart-card">
           <div class="goal-badge-row">
-            <span class="goal-tag g3">Goal 3 · Minimize Bypassing</span>
+            <span class="goal-tag g3">BOT 3 · Hospital Bypassing</span>
             <span id="goal-pill-2" class="goal-delta-pill">-55.0% vs BAU</span>
           </div>
           <div class="chart-card-header">
-            <select id="goal-sel-2" class="chart-select" aria-label="Goal 3 metric"></select>
+            <select id="goal-sel-2" class="chart-select" aria-label="BOT 3 variable"></select>
           </div>
           <div id="goal-box-2" class="chart-svg-wrap"></div>
           <div id="goal-foot-2" class="chart-footer-stat"></div>
         </div>
 
-        <!-- GOAL 4 -->
+        <!-- BOT 4 -->
         <div class="chart-card">
           <div class="goal-badge-row">
-            <span class="goal-tag g4">Goal 4 · Minimize T2DM Expenditure</span>
+            <span class="goal-tag g4">BOT 4 · Total T2DM Expenditure</span>
             <span id="goal-pill-3" class="goal-delta-pill">-39.4% vs BAU</span>
           </div>
           <div class="chart-card-header">
-            <select id="goal-sel-3" class="chart-select" aria-label="Goal 4 metric"></select>
+            <select id="goal-sel-3" class="chart-select" aria-label="BOT 4 variable"></select>
           </div>
           <div id="goal-box-3" class="chart-svg-wrap"></div>
           <div id="goal-foot-3" class="chart-footer-stat"></div>
         </div>
 
-        <!-- GOAL 5 (Highlighted: ลดค่าใช้จ่ายจากการลด bypassing) -->
+        <!-- BOT 5 -->
         <div class="chart-card goal5-highlight">
           <div class="goal-badge-row">
-            <span class="goal-tag g5">Goal 5 · ลดค่าใช้จ่ายจากการลด Bypassing</span>
+            <span class="goal-tag g5">BOT 5 · Excess Bypassing Cost</span>
             <span id="goal-pill-4" class="goal-delta-pill">-55.0% vs BAU</span>
           </div>
           <div class="chart-card-header">
-            <select id="goal-sel-4" class="chart-select" aria-label="Goal 5 metric"></select>
+            <select id="goal-sel-4" class="chart-select" aria-label="BOT 5 variable"></select>
           </div>
           <div id="goal-box-4" class="chart-svg-wrap"></div>
           <div id="goal-foot-4" class="chart-footer-stat"></div>
@@ -310,7 +313,28 @@
     </section>
 
     <!-- ===================================================================
-         TAB 2: WHO ARE THE BYPASSERS? (LIVE STELLA STOCK-AND-FLOW DIAGRAM)
+         TAB 2: SYNTHESIZED CAUSAL LOOP DIAGRAM & DYNAMIC HYPOTHESIS (SLIDES 7-23)
+         =================================================================== -->
+    <section id="panel-cld" class="tab-panel">
+      <div class="sfd-panel">
+        <div class="sfd-toolbar">
+          <div>
+            <h2 style="margin:0; font-size:17px;">Synthesized Causal Loop Diagram (1-to-1 Mapped to Stock-and-Flow Diagram)</h2>
+            <div style="font-size:12.5px; color:#475569; margin-top:2px;">
+              Dynamic Hypothesis (Slides 7–23): Primary care financing succeeds when <strong>quality, patient/provider trust, and coordination</strong> accumulate faster than <strong>workload</strong>.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <a href="./models/Adequate%20Primary%20Care%20Financing%20-%20Synthesized%20CLD.stmx" download class="btn btn-stmx" style="background:#4C1D95;">Download CLD (.stmx)</a>
+            <a href="./models/Adequate%20Primary%20Care%20Financing%20-%20V64%20Sterman%20Simplified.stmx" download class="btn btn-stmx">Download SFD (.stmx)</a>
+          </div>
+        </div>
+        <div id="cld-live-svg" class="sfd-svg-container"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: WHO ARE THE BYPASSERS? (LIVE STELLA STOCK-AND-FLOW DIAGRAM)
          =================================================================== -->
     <section id="panel-bypassers" class="tab-panel">
       <div class="sfd-panel">
@@ -318,7 +342,7 @@
           <div>
             <h2 style="margin:0; font-size:17px;">Explicit Bypasser Taxonomy Across the 7 Conserved Population Stocks</h2>
             <div style="font-size:12.5px; color:#475569; margin-top:2px;">
-              Stocks use <strong>Capitalized Title Case</strong>; flows &amp; converters use <strong>lowercase</strong> (except proper nouns/acronyms), with zero crossing connectors.
+              Stocks use <strong>Capitalized Title Case</strong>; flows &amp; converters use <strong>lowercase</strong> (except proper nouns/acronyms), with smooth curved connectors.
             </div>
           </div>
           <div class="year-scrubber-wrap">
@@ -332,7 +356,7 @@
     </section>
 
     <!-- ===================================================================
-         TAB 3: EXPENDITURE BREAKDOWN & 40-YEAR COMPARISON TABLE
+         TAB 4: EXPENDITURE BREAKDOWN & 40-YEAR COMPARISON TABLE
          =================================================================== -->
     <section id="panel-costs" class="tab-panel">
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:14px; margin-bottom:14px;">
@@ -380,26 +404,31 @@
     </section>
 
     <!-- ===================================================================
-         TAB 4: PARAMETER EVIDENCE SPECIFICATION FOR CLAUDE SCIENCE
+         TAB 5: PARAMETER EVIDENCE SPECIFICATION FOR CLAUDE SCIENCE (.MD)
          =================================================================== -->
     <section id="panel-claude" class="tab-panel">
       <div class="data-card">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <h2 style="margin:0; font-size:16px;">Ready-to-Copy Master Prompt for Claude Science</h2>
-            <div style="font-size:12px; color:#64748B;">Request empirical Thai &amp; clinical parameter verification mapped directly to V64 Stella variable names and units.</div>
+            <h2 style="margin:0; font-size:16px;">Full 7-Domain Evidence-Based Parameter Request Brief for Claude Science</h2>
+            <div style="font-size:12px; color:#64748B;">Covers all 25 Stocks, 56 Flows &amp; Dynamic Hypothesis Behavioral/Specialist-Trust Delay Parameters in exact Stella units.</div>
           </div>
-          <button id="btn-copy-claude" class="btn btn-blue" type="button">Copy Master Prompt for Claude Science</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="./docs/Claude_Science_Evidence_Based_Parameter_Request_PCF_SD.md" download class="btn btn-emerald">Download Full .md Brief (Tables A–G)</a>
+            <button id="btn-copy-claude" class="btn btn-blue" type="button">Copy Master Prompt</button>
+          </div>
         </div>
-        <pre id="claude-prompt-box" class="prompt-pre">You are supporting a System Dynamics &amp; Health Economics team modeling "Adequate Primary Care Financing in Thailand" (2026–2066, Euler DT=0.25 month) in Stella Architect, using Thai adults aged 35+ with T2DM as the tracer population.
+        <pre id="claude-prompt-box" class="prompt-pre">You are an expert Health Systems Epidemiologist, Health Economist (Thai HTA / HITAP standards), and System Dynamics Modeler calibrating "Adequate Primary Care Financing in Thailand (2026–2066)" in Stella Architect (Euler DT=0.25 Months, 2026 real THB, 3%/yr discount rate, WTP=160,000 THB/QALY).
 
-Please synthesize empirical point estimates and 95% plausible ranges in the exact Stella units below, prioritizing Thailand NHES VI/VII, NHSO UC/DMHT claims, MOPH HDC &amp; Primary Health System Act B.E. 2562 reports, HITAP Standard Cost List &amp; Thai EQ-5D-5L tariffs, Thailand Renal Replacement Therapy (TRT) Registry, and Thailand Diabetes Registry (TDRP):
+Please synthesize empirical point estimates, 95% plausible intervals, and exact Thai + international citations in the exact Stella units across all 7 domains (full 60-parameter Tables A–G in Claude_Science_Evidence_Based_Parameter_Request_PCF_SD.md):
 
-1. Initial 2026 Stocks [People]: Normoglycemic_Adults_35_Plus (27.92M), Adults_With_Prediabetes_IFG (4.86M), Undiagnosed_T2DM (1.31M), Appropriate_PC_Panel_Uncomplicated_T2DM (1.90M = SHPH/PCC + 21% hospital-PCU catchment), Habitual_Bypassers_Uncomplicated_T2DM_in_Hospital_OPD (1.24M), Complex_T2DM_Co_Managed_in_Primary_Care (0.21M), Appropriate_Specialist_Care_Complex_T2DM_and_ESRD (0.84M), and annual_adults_turning_35_cohort (2026–2066).
-2. Glycemic Natural History [1/Months] &amp; DPP Effect: baseline_IFG_onset_hazard (0.011/12), baseline_IFG_progression_hazard (0.038/12), baseline_IFG_regression_hazard (0.040/12), base_screening_hazard (0.14/12), and pragmatic community DPP RR reduction on IFG-&gt;T2DM (-42% at full reach).
-3. Bypasser &amp; Counter-Referral Hazards: base_PC_bypass_hazard (0.062/12), direct_bypass_visit_probability (0.14 baseline), base_counter_referral_hazard (0.018/12), max_VBP_counter_referral_gain (+0.30/12), specialist_stepdown_OPD_hazard (0.022/12), routine_T2DM_visit_frequency (0.35 visits/person/mo).
-4. Clinical Complications, DKA &amp; ESRD: Controlled_Glycemic_Share_in_PC &amp; Hospital OPD (0.38), uncomplicated_complication_hazard (0.032/12, controlled HR=0.385), DKA_hazard_uncontrolled_PC/OPD/complex (0.00055/12 to 0.00145/12, CFR=4%), diabetes ACSC acute_adm_hazard (1.6%–8.0%/yr), and ESRD dialysis share &amp; early POCT uACR + SGLT2i/ACEi renoprotection.
-5. Workforce, Infrastructure &amp; Unit Costs [2026 Baht]: baseline_PC_teams (5,123) -&gt; BE_2562_target_PC_teams (6,700), new_team_monthly_salary_cost (145k), facility_renovation_unit_cost (1.2M), digital_POCT_unit_cost (450k), backfill_monthly_cost_per_CDE (9,000), PC_routine_visit_cost (380) vs hospital_bypass_visit_cost (1,150), DKA_admission_cost (32,000), ESRD_monthly_dialysis_cost (16,500), and Thai EQ-5D-5L utilities across all 7 states.</pre>
+A. Initial 2026 Thai 35+ Stocks [People] &amp; Age-35 Cohort Table (NHES VI/VII, DOPA/NESDC, NHSO DMHT, TRT Registry): Normoglycemic_Adults_35_Plus (27.92M), Adults_With_Prediabetes_IFG (4.86M), Undiagnosed_T2DM (1.31M), Appropriate_PC_Panel_Uncomplicated_T2DM (1.90M = SHPH/PCC + 21% hospital-PCU catchment), Habitual_Bypassers_Uncomplicated_T2DM_in_Hospital_OPD (1.24M), Complex_T2DM_Co_Managed_in_Primary_Care (0.21M), Appropriate_Specialist_Care_Complex_T2DM_and_ESRD (0.84M).
+B. Glycemic Natural History [1/Months] &amp; Community DPP Effect: baseline_IFG_onset_hazard (0.011/12), baseline_IFG_progression_hazard (0.038/12), baseline_IFG_regression_hazard (0.040/12), base_screening_hazard (0.14/12), IFG-&gt;T2DM RRR (-42% max).
+C. Care-Seeking, Hospital Bypassing, Refer-Back &amp; Specialist Case Retention [Loops R2, R3, R4, B5, R5]: base_PC_bypass_hazard (0.062/12), direct_bypass_visit_probability (0.14), base_counter_referral_hazard (0.018/12), max_VBP_counter_referral_gain (+0.30/12), specialist_stepdown_OPD_hazard (0.022/12 case retention in OPD).
+D. Dynamic Hypothesis Behavioral &amp; Specialist Trust Delays [Months, Slides 7–23]: Patient_Trust_in_Primary_Care (0.50; build=12 mo, erode=8 mo), First_Contact_Commitment_to_PC (0.50; build=15 mo, erode=10 mo; perceived_non_PHC_value_advantage weight), Provider_Trust_in_Primary_Care (0.38; build=18 mo, erode=9 mo), Cross_Setting_Care_Integration (0.20; build=15 mo, erode=24 mo), specialist_consultation_openness elasticities (Loops B6/R6), base_visits_per_team_monthly (150 T2DM visits/team/mo).
+E. Glycemic Control, Complications, DKA &amp; ESRD: Controlled_Glycemic_Share_in_PC &amp; OPD (0.38), uncomplicated_complication_hazard (0.032/12, controlled HR=0.385), DKA hazards (0.00055/12–0.00145/12, CFR=4%), non-DKA ACSC acute_adm_hazard (1.6%–8.0%/yr), ESRD share (0.145) &amp; POCT uACR + SGLT2i/ACEi renoprotection.
+F. B.E. 2562 Workforce, Modernization, POCT &amp; CDE Backfill: baseline_PC_teams (5,123) -&gt; BE_2562_target_PC_teams (6,700), new_team_monthly_salary_cost (145k), facility_renovation_unit_cost (1.2M, 240 mo life), digital_POCT_unit_cost (450k, 60 mo life), backfill_monthly_cost_per_CDE (9,000).
+G. Unit Costs [2026 Baht] &amp; Thai EQ-5D-5L Utilities: PC_routine_visit_cost (380) vs hospital_bypass_visit_cost (1,150 = 770 Baht excess/visit), DKA_admission_cost (32,000), ESRD_monthly_dialysis_cost (16,500), utilities (0.929 Normo, 0.905 IFG, 0.852 Uncomp, 0.740 Complex PC, 0.700 Complex Hosp, 0.560 ESRD).</pre>
       </div>
     </section>
   </main>
