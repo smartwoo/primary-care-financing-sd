@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adequate Primary Care Financing — Stella Live &amp; En-ROADS Policy Simulator</title>
+  <meta name="description" content="Interactive En-ROADS-style System Dynamics Policy Simulator for Adequate Primary Care Financing in Thailand (2026–2066), powered directly by Stella Architect XMILE logic following Sterman (2000)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/index.css" />
+</head>
+<body>
+  <!-- En-ROADS Top Command Header -->
+  <header class="top-bar">
+    <div class="brand-block">
+      <div class="brand-mark">V64</div>
+      <div>
+        <h1>Adequate Primary Care Financing Simulator</h1>
+        <div class="brand-subtitle">Thailand 35+ T2DM Tracer Panel (2026–2066) · Exact Stella Architect XMILE Logic · Sterman (2000)</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-preset-bau" class="btn btn-ghost" title="Reset all levers to Business-As-Usual">Policy #0: BAU</button>
+      <button id="btn-preset-fiscal" class="btn btn-emerald" title="Apply 9.0B baht/yr Fiscal Cost-Saving Optimum">Fiscal Opt (9B/yr)</button>
+      <button id="btn-preset-nmb" class="btn btn-blue" title="Apply 12.0B baht/yr Max Health & Net Monetary Benefit Optimum">Max NMB Opt (12B/yr)</button>
+      <button id="btn-auto-opt" class="btn btn-amber" title="Run live coordinate-ascent optimizer on current total budget">Optimize Knobs</button>
+      <a href="./models/Adequate%20Primary%20Care%20Financing%20-%20V64%20Sterman%20Simplified.stmx" download class="btn btn-stmx">Download .stmx</a>
+    </div>
+  </header>
+
+  <!-- Sub-Navigation Tabs -->
+  <nav class="nav-tabs" aria-label="Simulator views">
+    <div class="tab-list">
+      <button class="tab-btn active" data-target="panel-simulator">1. En-ROADS Policy Control Simulator</button>
+      <button class="tab-btn" data-target="panel-bypassers">2. Who Are the Bypassers? (Live Stock-Flow Map)</button>
+      <button class="tab-btn" data-target="panel-costs">3. Cost Breakdown &amp; 40-Yr Comparison</button>
+      <button class="tab-btn" data-target="panel-claude">4. Parameter List for Claude Science</button>
+    </div>
+    <div class="legend-strip">
+      <span class="legend-item"><span class="legend-line-bau"></span> Baseline (Policy #0: BAU)</span>
+      <span class="legend-item"><span class="legend-line-sim"></span> Current Policy Scenario (Spin Knobs Below)</span>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <!-- ===================================================================
+         TAB 1: EN-ROADS POLICY CONTROL SIMULATOR (Charts + Rotary Knobs)
+         =================================================================== -->
+    <section id="panel-simulator" class="tab-panel active">
+      <div class="enroads-upper">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <select id="chart-sel-0" class="chart-select" aria-label="Left chart metric"></select>
+          </div>
+          <div id="chart-box-0" class="chart-svg-wrap"></div>
+          <div id="chart-foot-0" class="chart-footer-stat"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <select id="chart-sel-1" class="chart-select" aria-label="Center chart metric"></select>
+          </div>
+          <div id="chart-box-1" class="chart-svg-wrap"></div>
+          <div id="chart-foot-1" class="chart-footer-stat"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <select id="chart-sel-2" class="chart-select" aria-label="Right chart metric"></select>
+          </div>
+          <div id="chart-box-2" class="chart-svg-wrap"></div>
+          <div id="chart-foot-2" class="chart-footer-stat"></div>
+        </div>
+
+        <!-- En-ROADS Headline Scoreboard -->
+        <aside class="hero-scoreboard" aria-label="2066 Headline Impact">
+          <div class="hero-header">
+            <h2>40-Year Policy Impact</h2>
+            <span id="hero-budget-pill" class="budget-pill">12.0B baht/yr</span>
+          </div>
+
+          <div class="hero-metric-primary">
+            <div id="hero-nmb" class="hero-big-num">+1,634.1B</div>
+            <div class="hero-big-label">Net Monetary Benefit (THB · 160k/QALY)</div>
+          </div>
+
+          <div class="hero-kpi-grid">
+            <div class="mini-kpi">
+              <div id="kpi-savings" class="mini-kpi-val">+497.2B</div>
+              <div class="mini-kpi-lbl">Net Fiscal PV Savings</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-qalys" class="mini-kpi-val">+7.11M</div>
+              <div class="mini-kpi-lbl">PV QALYs Gained</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-bypassers" class="mini-kpi-val" style="color:#DC2626">1.71M</div>
+              <div class="mini-kpi-lbl">2066 Active Bypassers</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-breakeven" class="mini-kpi-val">2029</div>
+              <div class="mini-kpi-lbl">Monthly Break-Even Yr</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-onset-prevented" class="mini-kpi-val">2.69M</div>
+              <div class="mini-kpi-lbl">New T2DM Prevented</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-dka-cut" class="mini-kpi-val">-57.2%</div>
+              <div class="mini-kpi-lbl">2066 DKA Change</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Lower En-ROADS Control Deck with Tactile Rotary Knobs -->
+      <div class="control-deck">
+        <!-- Policy #1 -->
+        <div class="policy-column" style="--accent:#0057B8">
+          <div class="policy-col-header p1">
+            <div>
+              <h3 class="policy-title">Policy #1: Modernize PC &amp; POCT</h3>
+              <div class="policy-desc">5-yr SHPH/PCU renovation + 2-yr POCT HbA1c/uACR, fundus &amp; shared EMR</div>
+            </div>
+            <label class="toggle-switch" title="Enable Policy #1">
+              <input id="sw-p1" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="assembly-p1" class="knob-assembly">
+            <div class="knob-dial-row">
+              <button id="minus-p1" class="knob-step-btn" type="button" aria-label="Decrease Policy 1">−</button>
+              <div id="knob-p1" class="rotary-knob" title="Drag vertically, scroll wheel, or double-click to reset"></div>
+              <button id="plus-p1" class="knob-step-btn" type="button" aria-label="Increase Policy 1">+</button>
+            </div>
+            <div id="readout-p1" class="knob-readout">1.4B baht/yr</div>
+            <div id="status-p1" class="knob-status-tag">Optimal CapEx + POCT</div>
+            <input id="range-p1" class="fine-range" type="range" min="0" max="8000000000" step="200000000" value="1400000000" aria-label="Policy 1 fine slider" />
+          </div>
+          <div class="sub-lever-box">
+            <span>Recurring IT &amp; facility upkeep</span>
+            <label class="toggle-switch" style="--accent:#0057B8">
+              <input id="sw-maint" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Policy #2 -->
+        <div class="policy-column" style="--accent:#047857">
+          <div class="policy-col-header p2">
+            <div>
+              <h3 class="policy-title">Policy #2: PC Workforce (6,700)</h3>
+              <div class="policy-desc">Scale to 6,700 teams in 5 yrs (BE 2562 Act) + ring-fenced MOPH/PAO capitation</div>
+            </div>
+            <label class="toggle-switch" title="Enable Policy #2">
+              <input id="sw-p2" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="assembly-p2" class="knob-assembly">
+            <div class="knob-dial-row">
+              <button id="minus-p2" class="knob-step-btn" type="button" aria-label="Decrease Policy 2">−</button>
+              <div id="knob-p2" class="rotary-knob" title="Drag vertically, scroll wheel, or double-click to reset"></div>
+              <button id="plus-p2" class="knob-step-btn" type="button" aria-label="Increase Policy 2">+</button>
+            </div>
+            <div id="readout-p2" class="knob-readout">4.0B baht/yr</div>
+            <div id="status-p2" class="knob-status-tag">6,700 Act Target + Capitation</div>
+            <input id="range-p2" class="fine-range" type="range" min="0" max="10000000000" step="200000000" value="4000000000" aria-label="Policy 2 fine slider" />
+          </div>
+          <div class="sub-lever-box">
+            <span>Relieves 2–3 min rushed visits (Loop R2)</span>
+          </div>
+        </div>
+
+        <!-- Policy #3 -->
+        <div class="policy-column" style="--accent:#B45309">
+          <div class="policy-col-header p3">
+            <div>
+              <h3 class="policy-title">Policy #3: CDE &amp; Prevention</h3>
+              <div class="policy-desc">1 CDE lead/team + bundled DSMS &amp; targeted IFG lifestyle prevention</div>
+            </div>
+            <label class="toggle-switch" title="Enable Policy #3">
+              <input id="sw-p3" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="assembly-p3" class="knob-assembly">
+            <div class="knob-dial-row">
+              <button id="minus-p3" class="knob-step-btn" type="button" aria-label="Decrease Policy 3">−</button>
+              <div id="knob-p3" class="rotary-knob" title="Drag vertically, scroll wheel, or double-click to reset"></div>
+              <button id="plus-p3" class="knob-step-btn" type="button" aria-label="Increase Policy 3">+</button>
+            </div>
+            <div id="readout-p3" class="knob-readout">3.6B baht/yr</div>
+            <div id="status-p3" class="knob-status-tag">Full CDE + IFG Prevention</div>
+            <input id="range-p3" class="fine-range" type="range" min="0" max="8000000000" step="200000000" value="3600000000" aria-label="Policy 3 fine slider" />
+          </div>
+          <div class="sub-lever-box">
+            <span>Subsidized backfill to protect CDEs</span>
+            <label class="toggle-switch" style="--accent:#B45309">
+              <input id="sw-backfill" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Policy #4 -->
+        <div class="policy-column" style="--accent:#6D28D9">
+          <div class="policy-col-header p4">
+            <div>
+              <h3 class="policy-title">Policy #4: Cross-Setting VBP</h3>
+              <div class="policy-desc">PC &amp; Hospital P4P + Shared-Savings Pool unlocking counter-referral</div>
+            </div>
+            <label class="toggle-switch" title="Enable Policy #4">
+              <input id="sw-p4" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="assembly-p4" class="knob-assembly">
+            <div class="knob-dial-row">
+              <button id="minus-p4" class="knob-step-btn" type="button" aria-label="Decrease Policy 4">−</button>
+              <div id="knob-p4" class="rotary-knob" title="Drag vertically, scroll wheel, or double-click to reset"></div>
+              <button id="plus-p4" class="knob-step-btn" type="button" aria-label="Increase Policy 4">+</button>
+            </div>
+            <div id="readout-p4" class="knob-readout">3.0B baht/yr</div>
+            <div id="status-p4" class="knob-status-tag">Full Cross-Setting Shared Savings</div>
+            <input id="range-p4" class="fine-range" type="range" min="0" max="8000000000" step="200000000" value="3000000000" aria-label="Policy 4 fine slider" />
+          </div>
+          <div class="sub-lever-box">
+            <span>Aligns Hospital DRG &amp; PC Capitation (Loop B3)</span>
+          </div>
+        </div>
+
+        <!-- System & Discount Knob -->
+        <div class="policy-column" style="--accent:#334155">
+          <div class="policy-col-header sys">
+            <div>
+              <h3 class="policy-title">HTA Evaluation Assumptions</h3>
+              <div class="policy-desc">Social discount rate knob (Thai HTA guideline = 3.0%/yr, WTP = 160k/QALY)</div>
+            </div>
+          </div>
+          <div id="assembly-disc" class="knob-assembly">
+            <div class="knob-dial-row">
+              <button id="minus-disc" class="knob-step-btn" type="button" aria-label="Decrease Discount Rate">−</button>
+              <div id="knob-disc" class="rotary-knob" title="Drag vertically, scroll wheel, or double-click to reset"></div>
+              <button id="plus-disc" class="knob-step-btn" type="button" aria-label="Increase Discount Rate">+</button>
+            </div>
+            <div id="readout-disc" class="knob-readout">3.0% / yr</div>
+            <div id="status-disc" class="knob-status-tag">Thai HTA Standard (3%)</div>
+            <input id="range-disc" class="fine-range" type="range" min="0" max="0.06" step="0.005" value="0.03" aria-label="Discount rate fine slider" />
+          </div>
+          <div class="sub-lever-box">
+            <span>Tip: Drag any knob up/down or use scroll wheel</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: WHO ARE THE BYPASSERS? (LIVE STELLA STOCK-AND-FLOW DIAGRAM)
+         =================================================================== -->
+    <section id="panel-bypassers" class="tab-panel">
+      <div class="sfd-panel">
+        <div class="sfd-toolbar">
+          <div>
+            <h2 style="margin:0; font-size:17px;">Explicit Bypasser Taxonomy Across the 7 Conserved Population Stocks</h2>
+            <div style="font-size:12.5px; color:#475569; margin-top:2px;">
+              Stocks use <strong>Capitalized Title Case</strong>; flows &amp; converters use <strong>lowercase</strong> (except proper nouns/acronyms), with zero crossing connectors.
+            </div>
+          </div>
+          <div class="year-scrubber-wrap">
+            <label for="year-scrubber" style="font-weight:700; font-size:12.5px;">Inspect Year:</label>
+            <input id="year-scrubber" type="range" min="2026" max="2066" step="1" value="2066" style="width:180px;" />
+            <span id="year-scrubber-val" style="font-family:var(--font-mono); font-weight:800; font-size:15px; color:#0057B8;">2066</span>
+          </div>
+        </div>
+        <div id="sfd-live-svg" class="sfd-svg-container"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: EXPENDITURE BREAKDOWN & 40-YEAR COMPARISON TABLE
+         =================================================================== -->
+    <section id="panel-costs" class="tab-panel">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:14px; margin-bottom:14px;">
+        <div class="chart-card">
+          <div style="font-weight:700; margin-bottom:6px;">Avoidable Hospital Bypass OPD Cost (Million baht/month)</div>
+          <div id="cost-chart-0" class="chart-svg-wrap"></div>
+          <div id="cost-foot-0" class="chart-footer-stat"></div>
+        </div>
+        <div class="chart-card">
+          <div style="font-weight:700; margin-bottom:6px;">ESRD Renal Dialysis Cohort in Specialist Care (Thousand People)</div>
+          <div id="cost-chart-1" class="chart-svg-wrap"></div>
+          <div id="cost-foot-1" class="chart-footer-stat"></div>
+        </div>
+      </div>
+
+      <div class="data-card">
+        <h2 style="margin:0 0 10px; font-size:16px;">40-Year Policy Portfolio Benchmark Table (2026–2066, Verified in Stella Architect 1.9.1)</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Scenario / Portfolio</th>
+                <th class="num">Budget (/yr)</th>
+                <th class="num">2066 Onset (/1k)</th>
+                <th class="num">2066 DKA (/mo)</th>
+                <th class="num">Stock 5 Habitual Bypass</th>
+                <th class="num">Stock 4 Appropriate PC</th>
+                <th class="num">40-Yr PV Fiscal Savings</th>
+                <th class="num">PV QALYs Gained</th>
+                <th class="num">40-Yr Net Monetary Benefit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Policy #0: BAU (Status Quo)</strong></td><td class="num">0.0B</td><td class="num">6.13</td><td class="num">452</td><td class="num">3.54M</td><td class="num">1.69M</td><td class="num">0.0B</td><td class="num">0.00M</td><td class="num"><strong>0.0B</strong></td></tr>
+              <tr><td>Policy #1 Only (Modernize + POCT)</td><td class="num">2.0B</td><td class="num">6.14</td><td class="num">407</td><td class="num">3.09M</td><td class="num">2.47M</td><td class="num">+132.7B</td><td class="num">+0.70M</td><td class="num">+243.9B</td></tr>
+              <tr><td>Policy #2 Only (6,700 Workforce)</td><td class="num">4.0B</td><td class="num">6.13</td><td class="num">429</td><td class="num">2.98M</td><td class="num">2.57M</td><td class="num">+73.3B</td><td class="num">+0.73M</td><td class="num">+189.7B</td></tr>
+              <tr><td>Policy #3 Only (CDE + Prevention)</td><td class="num">2.5B</td><td class="num">4.52</td><td class="num">335</td><td class="num">3.01M</td><td class="num">1.64M</td><td class="num">+84.9B</td><td class="num">+2.67M</td><td class="num">+512.4B</td></tr>
+              <tr><td>Policy #4 Only (Cross-Setting VBP)</td><td class="num">3.0B</td><td class="num">6.14</td><td class="num">379</td><td class="num">3.77M</td><td class="num">1.74M</td><td class="num">+90.0B</td><td class="num">+1.51M</td><td class="num">+332.4B</td></tr>
+              <tr style="background:#ECFDF5;"><td><strong>Fiscal-Saving Optimum (1.6 / 4.4 / 0.8 / 2.2)</strong></td><td class="num"><strong>9.0B</strong></td><td class="num">5.81</td><td class="num">305</td><td class="num">1.92M</td><td class="num">4.17M</td><td class="num"><strong>+382.7B</strong></td><td class="num">+3.60M</td><td class="num"><strong>+959.3B</strong></td></tr>
+              <tr style="background:#EFF6FF;"><td><strong>Max Health &amp; NMB Optimum (1.4 / 4.0 / 3.6 / 3.0)</strong></td><td class="num"><strong>12.0B</strong></td><td class="num"><strong>3.92</strong></td><td class="num"><strong>193</strong></td><td class="num"><strong>1.42M</strong></td><td class="num"><strong>3.84M</strong></td><td class="num"><strong>+497.2B</strong></td><td class="num"><strong>+7.11M</strong></td><td class="num"><strong>+1,634.1B</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: PARAMETER EVIDENCE SPECIFICATION FOR CLAUDE SCIENCE
+         =================================================================== -->
+    <section id="panel-claude" class="tab-panel">
+      <div class="data-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0; font-size:16px;">Ready-to-Copy Master Prompt for Claude Science</h2>
+            <div style="font-size:12px; color:#64748B;">Request empirical Thai &amp; clinical parameter verification mapped directly to V64 Stella variable names and units.</div>
+          </div>
+          <button id="btn-copy-claude" class="btn btn-blue" type="button">Copy Master Prompt for Claude Science</button>
+        </div>
+        <pre id="claude-prompt-box" class="prompt-pre">You are supporting a System Dynamics &amp; Health Economics team modeling "Adequate Primary Care Financing in Thailand" (2026–2066, Euler DT=0.25 month) in Stella Architect, using Thai adults aged 35+ with T2DM as the tracer population.
+
+Please synthesize empirical point estimates and 95% plausible ranges in the exact Stella units below, prioritizing Thailand NHES VI/VII, NHSO UC/DMHT claims, MOPH HDC &amp; Primary Health System Act B.E. 2562 reports, HITAP Standard Cost List &amp; Thai EQ-5D-5L tariffs, Thailand Renal Replacement Therapy (TRT) Registry, and Thailand Diabetes Registry (TDRP):
+
+1. Initial 2026 Stocks [People]: Normoglycemic_Adults_35_Plus (27.92M), Adults_With_Prediabetes_IFG (4.86M), Undiagnosed_T2DM (1.31M), Appropriate_PC_Panel_Uncomplicated_T2DM (1.90M = SHPH/PCC + 21% hospital-PCU catchment), Habitual_Bypassers_Uncomplicated_T2DM_in_Hospital_OPD (1.24M), Complex_T2DM_Co_Managed_in_Primary_Care (0.21M), Appropriate_Specialist_Care_Complex_T2DM_and_ESRD (0.84M), and annual_adults_turning_35_cohort (2026–2066).
+2. Glycemic Natural History [1/Months] &amp; DPP Effect: baseline_IFG_onset_hazard (0.011/12), baseline_IFG_progression_hazard (0.038/12), baseline_IFG_regression_hazard (0.040/12), base_screening_hazard (0.14/12), and pragmatic community DPP RR reduction on IFG-&gt;T2DM (-42% at full reach).
+3. Bypasser &amp; Counter-Referral Hazards: base_PC_bypass_hazard (0.062/12), direct_bypass_visit_probability (0.14 baseline), base_counter_referral_hazard (0.018/12), max_VBP_counter_referral_gain (+0.30/12), specialist_stepdown_OPD_hazard (0.022/12), routine_T2DM_visit_frequency (0.35 visits/person/mo).
+4. Clinical Complications, DKA &amp; ESRD: Controlled_Glycemic_Share_in_PC &amp; Hospital OPD (0.38), uncomplicated_complication_hazard (0.032/12, controlled HR=0.385), DKA_hazard_uncontrolled_PC/OPD/complex (0.00055/12 to 0.00145/12, CFR=4%), diabetes ACSC acute_adm_hazard (1.6%–8.0%/yr), and ESRD dialysis share &amp; early POCT uACR + SGLT2i/ACEi renoprotection.
+5. Workforce, Infrastructure &amp; Unit Costs [2026 Baht]: baseline_PC_teams (5,123) -&gt; BE_2562_target_PC_teams (6,700), new_team_monthly_salary_cost (145k), facility_renovation_unit_cost (1.2M), digital_POCT_unit_cost (450k), backfill_monthly_cost_per_CDE (9,000), PC_routine_visit_cost (380) vs hospital_bypass_visit_cost (1,150), DKA_admission_cost (32,000), ESRD_monthly_dialysis_cost (16,500), and Thai EQ-5D-5L utilities across all 7 states.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
