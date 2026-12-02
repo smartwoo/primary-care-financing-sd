@@ -50,66 +50,117 @@
          =================================================================== -->
     <section id="panel-simulator" class="tab-panel active">
       <div class="enroads-upper">
+        <!-- GOAL 1 -->
         <div class="chart-card">
-          <div class="chart-card-header">
-            <select id="chart-sel-0" class="chart-select" aria-label="Left chart metric"></select>
+          <div class="goal-badge-row">
+            <span class="goal-tag">Goal 1 · Minimize Onset</span>
+            <span id="goal-pill-0" class="goal-delta-pill">-36.1% vs BAU</span>
           </div>
-          <div id="chart-box-0" class="chart-svg-wrap"></div>
-          <div id="chart-foot-0" class="chart-footer-stat"></div>
+          <div class="chart-card-header">
+            <select id="goal-sel-0" class="chart-select" aria-label="Goal 1 metric"></select>
+          </div>
+          <div id="goal-box-0" class="chart-svg-wrap"></div>
+          <div id="goal-foot-0" class="chart-footer-stat"></div>
         </div>
 
+        <!-- GOAL 2 -->
         <div class="chart-card">
-          <div class="chart-card-header">
-            <select id="chart-sel-1" class="chart-select" aria-label="Center chart metric"></select>
+          <div class="goal-badge-row">
+            <span class="goal-tag g2">Goal 2 · Minimize PC Complications</span>
+            <span id="goal-pill-1" class="goal-delta-pill">-36.0% vs BAU</span>
           </div>
-          <div id="chart-box-1" class="chart-svg-wrap"></div>
-          <div id="chart-foot-1" class="chart-footer-stat"></div>
+          <div class="chart-card-header">
+            <select id="goal-sel-1" class="chart-select" aria-label="Goal 2 metric"></select>
+          </div>
+          <div id="goal-box-1" class="chart-svg-wrap"></div>
+          <div id="goal-foot-1" class="chart-footer-stat"></div>
         </div>
 
+        <!-- GOAL 3 -->
         <div class="chart-card">
-          <div class="chart-card-header">
-            <select id="chart-sel-2" class="chart-select" aria-label="Right chart metric"></select>
+          <div class="goal-badge-row">
+            <span class="goal-tag g3">Goal 3 · Minimize Bypassing</span>
+            <span id="goal-pill-2" class="goal-delta-pill">-55.0% vs BAU</span>
           </div>
-          <div id="chart-box-2" class="chart-svg-wrap"></div>
-          <div id="chart-foot-2" class="chart-footer-stat"></div>
+          <div class="chart-card-header">
+            <select id="goal-sel-2" class="chart-select" aria-label="Goal 3 metric"></select>
+          </div>
+          <div id="goal-box-2" class="chart-svg-wrap"></div>
+          <div id="goal-foot-2" class="chart-footer-stat"></div>
         </div>
 
-        <!-- En-ROADS Headline Scoreboard -->
-        <aside class="hero-scoreboard" aria-label="2066 Headline Impact">
+        <!-- GOAL 4 -->
+        <div class="chart-card">
+          <div class="goal-badge-row">
+            <span class="goal-tag g4">Goal 4 · Minimize T2DM Expenditure</span>
+            <span id="goal-pill-3" class="goal-delta-pill">-39.4% vs BAU</span>
+          </div>
+          <div class="chart-card-header">
+            <select id="goal-sel-3" class="chart-select" aria-label="Goal 4 metric"></select>
+          </div>
+          <div id="goal-box-3" class="chart-svg-wrap"></div>
+          <div id="goal-foot-3" class="chart-footer-stat"></div>
+        </div>
+
+        <!-- GOAL 5 (Highlighted: ลดค่าใช้จ่ายจากการลด bypassing) -->
+        <div class="chart-card goal5-highlight">
+          <div class="goal-badge-row">
+            <span class="goal-tag g5">Goal 5 · ลดค่าใช้จ่ายจากการลด Bypassing</span>
+            <span id="goal-pill-4" class="goal-delta-pill">-55.0% vs BAU</span>
+          </div>
+          <div class="chart-card-header">
+            <select id="goal-sel-4" class="chart-select" aria-label="Goal 5 metric"></select>
+          </div>
+          <div id="goal-box-4" class="chart-svg-wrap"></div>
+          <div id="goal-foot-4" class="chart-footer-stat"></div>
+        </div>
+
+        <!-- 6th Card: 5-Goal Primary Care Performance Optimization Scoreboard -->
+        <aside class="hero-scoreboard" aria-label="5-Goal Optimization Scoreboard">
           <div class="hero-header">
-            <h2>40-Year Policy Impact</h2>
+            <h2>5-Goal PC Optimization</h2>
             <span id="hero-budget-pill" class="budget-pill">12.0B baht/yr</span>
+          </div>
+
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="opt-objective-sel" class="chart-select" style="font-size:11.5px; padding:4px 6px;" aria-label="Optimization objective">
+              <option value="5goal" selected>Objective: Balance All 5 Goals + NMB</option>
+              <option value="nmb">Objective: Maximize Net Monetary Benefit</option>
+              <option value="fiscal">Objective: Maximize Fiscal Cost Savings (Goal 4)</option>
+              <option value="bypass">Objective: Minimize Bypassing &amp; Cost (Goals 3 &amp; 5)</option>
+              <option value="clinical">Objective: Minimize Onset &amp; PC Comp (Goals 1 &amp; 2)</option>
+            </select>
           </div>
 
           <div class="hero-metric-primary">
             <div id="hero-nmb" class="hero-big-num">+1,634.1B</div>
-            <div class="hero-big-label">Net Monetary Benefit (THB · 160k/QALY)</div>
+            <div class="hero-big-label">40-Yr Net Monetary Benefit (160k/QALY)</div>
           </div>
 
           <div class="hero-kpi-grid">
             <div class="mini-kpi">
+              <div id="kpi-bypass-savings" class="mini-kpi-val" style="color:#BE123C">+99.0B</div>
+              <div class="mini-kpi-lbl">Goal 5: PV Bypass Savings</div>
+            </div>
+            <div class="mini-kpi">
               <div id="kpi-savings" class="mini-kpi-val">+497.2B</div>
-              <div class="mini-kpi-lbl">Net Fiscal PV Savings</div>
+              <div class="mini-kpi-lbl">Goal 4: Total PV Savings</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-onset-prevented" class="mini-kpi-val">2.69M</div>
+              <div class="mini-kpi-lbl">Goal 1: Onset Prevented</div>
+            </div>
+            <div class="mini-kpi">
+              <div id="kpi-dka-cut" class="mini-kpi-val">-57.2%</div>
+              <div class="mini-kpi-lbl">Goal 2: 2066 DKA Cut</div>
             </div>
             <div class="mini-kpi">
               <div id="kpi-qalys" class="mini-kpi-val">+7.11M</div>
               <div class="mini-kpi-lbl">PV QALYs Gained</div>
             </div>
             <div class="mini-kpi">
-              <div id="kpi-bypassers" class="mini-kpi-val" style="color:#DC2626">1.71M</div>
-              <div class="mini-kpi-lbl">2066 Active Bypassers</div>
-            </div>
-            <div class="mini-kpi">
               <div id="kpi-breakeven" class="mini-kpi-val">2029</div>
               <div class="mini-kpi-lbl">Monthly Break-Even Yr</div>
-            </div>
-            <div class="mini-kpi">
-              <div id="kpi-onset-prevented" class="mini-kpi-val">2.69M</div>
-              <div class="mini-kpi-lbl">New T2DM Prevented</div>
-            </div>
-            <div class="mini-kpi">
-              <div id="kpi-dka-cut" class="mini-kpi-val">-57.2%</div>
-              <div class="mini-kpi-lbl">2066 DKA Change</div>
             </div>
           </div>
         </aside>

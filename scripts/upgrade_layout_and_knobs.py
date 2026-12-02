@@ -191,7 +191,7 @@ SECTORS_META = [
      "Policy #2 workforce pipeline scaling from 5,123 to 6,700 multidisciplinary PC teams within 5 years (Primary Health System Act B.E. 2562) plus ring-fenced MOPH/PAO ambulatory capitation."),
     (4, "Sector 4 - Policies 3 & 4 CDE, Control, Trust & VBP", "#6D28D9", 50, 3190, 5920, 1180,
      "Policy #3 dedicated CDE roles + subsidized backfill staffing + bundled DSMS/DPP tariffs, coupled with Policy #4 Cross-Setting Value-Based Payment (PC & Hospital P4P + Shared-Savings Pool)."),
-    (5, "Sector 5 - Outcomes, Costs & Policy Optimization", "#334155", 50, 4630, 5920, 1220,
+    (5, "Sector 5 - Outcomes, Costs & Policy Optimization", "#334155", 50, 4630, 6260, 1220,
      "40-year cumulative outcomes, PC vs Hospital expenditure breakdown, discounted Present Value accounts (3%/yr), and Net Monetary Benefit (160,000 baht/QALY) for Policy Optimization."),
 ]
 
@@ -223,7 +223,7 @@ for lx, ly, lw, lh, _, _, _ in diagram_callouts:
     occupied_boxes.append((lx - 15, ly - 15, lx + lw + 15, ly + lh + 15))
 
 def box_clear(bx1, by1, bx2, by2, ax, ay):
-    if bx1 < 70 or by1 < 80 or bx2 > 5930 or by2 > 5810:
+    if bx1 < 70 or by1 < 80 or bx2 > 6290 or by2 > 5810:
         return False
     # Stay clear of Sector <group> horizontal & vertical border lines!
     for _, _, _, gx, gy, gw, gh, _ in SECTORS_META:
@@ -473,7 +473,7 @@ def emit_stmx():
     L.append('\t\t\t\t<alias font_style="italic" font_size="9pt" color="#64748B" font_color="#475569" background="white"><shape type="circle" radius="14"/></alias>')
     L.append('\t\t\t</style>')
 
-    L.append('\t\t\t<view isee:show_pages="false" background="white" isee:name="System Dynamics Model" page_width="6040" page_height="5920" isee:scroll_x="0" isee:scroll_y="0" zoom="75" isee:popup_graphs_are_comparative="true" type="stock_flow">')
+    L.append('\t\t\t<view isee:show_pages="false" background="white" isee:name="System Dynamics Model" page_width="6400" page_height="5920" isee:scroll_x="0" isee:scroll_y="0" zoom="75" isee:popup_graphs_are_comparative="true" type="stock_flow">')
     L.append('\t\t\t\t<style color="black" background="white" font_style="normal" font_weight="normal" text_decoration="none" text_align="center" vertical_text_align="center" font_color="black" font_family="Arial" font_size="10.5pt" padding="2" border_color="black" border_width="thin" border_style="none"/>')
 
     for s_id, s_title, s_col, gx, gy, gw, gh, _ in SECTORS_META:
@@ -587,36 +587,41 @@ def emit_stmx():
     L.append(preset_btn("Max Health & NMB Opt (12B/yr)", 1261, 12, 225, 38, "#DBEAFE", "#1E40AF", 1, 1400000000, 1, 4000000000, 1, 3600000000, 1, 3000000000))
     L.append(nav_btn("Bypassers →", 1494, 12, 90, 38, "#DC2626", "white", 1))
 
-    # Upper Stage (En-ROADS style): 3 Comparative Graphs + Right Hero Headline Callout Card
-    L.append(f'\t\t\t\t<stacked_container uid="{nuid()}" x="20" y="62" width="395" height="415" isee:appearance="dropdown">')
-    L.append(mk_graph(395, 415, "1. T2DM Onset & DKA: Onset Rate (/1k/yr)", "Cases / 1k / yr", [("annual_T2DM_onset_rate_per_1000_at_risk", "#1D4ED8")]))
-    L.append(mk_graph(395, 415, "2. Preventable DKA Admissions (/mo)", "Admissions / mo", [("monthly_DKA_admissions", "#B91C1C")]))
-    L.append(mk_graph(395, 415, "2b. All Complication Episodes (/mo)", "Episodes / mo", [("monthly_complication_episodes_all_settings", "#DC2626")]))
-    L.append('\t\t\t\t</stacked_container>')
-
-    L.append(f'\t\t\t\t<stacked_container uid="{nuid()}" x="428" y="62" width="395" height="415" isee:appearance="dropdown">')
-    L.append(mk_graph(395, 415, "3. Active Bypassers: Stock 5 + Sub 4", "Bypasser People", [("total_active_bypasser_patients", "#DC2626")]))
-    L.append(mk_graph(395, 415, "3b. Appropriate PC [4] vs Habitual Bypass [5]", "People", [("Appropriate_PC_Panel_Uncomplicated_T2DM", "#047857"), ("Habitual_Bypassers_Uncomplicated_T2DM_in_Hospital_OPD", "#DC2626")], comp=False))
-    L.append(mk_graph(395, 415, "3c. Hospital Bypass Visits (/mo)", "Visits / mo", [("monthly_hospital_bypass_visits", "#D97706")]))
-    L.append('\t\t\t\t</stacked_container>')
-
-    L.append(f'\t\t\t\t<stacked_container uid="{nuid()}" x="836" y="62" width="395" height="415" isee:appearance="dropdown">')
-    L.append(mk_graph(395, 415, "4. Total T2DM Expenditure (baht/mo)", "Baht / month", [("total_monthly_T2DM_expenditure", "#0F172A")]))
-    L.append(mk_graph(395, 415, "4b. Hospital vs PC Spending (Latest)", "Baht / month", [("hospital_total_expenditure_monthly", "#DC2626"), ("primary_care_total_expenditure_monthly", "#0057B8")], comp=False))
-    L.append(mk_graph(395, 415, "4c. 40-Yr PV Expenditure (Baht)", "PV Baht", [("PV_Total_Health_System_Expenditure", "#0F172A")]))
-    L.append('\t\t\t\t</stacked_container>')
-
-    # Right Hero Impact Callout Panel (En-ROADS "+2.8°C" equivalent!)
-    L.append(f'\t\t\t\t<text_box background="#F8FAFC" border_color="#CBD5E1" border_width="thin" border_style="solid" font_weight="bold" font_size="12pt" font_color="#0F172A" text_align="center" vertical_text_align="top" padding="8" uid="{nuid()}" x="1245" y="62" width="335" height="415">2066 HEADLINE IMPACT\n(40-Year Policy Outcome)</text_box>')
-    hero_kpis = [
-        (114, "40-Yr Net Monetary Benefit (B Baht)", "net_monetary_benefit_billion_baht", "#1D4ED8"),
-        (198, "40-Yr Net Fiscal PV Savings (B Baht)", "net_PV_fiscal_savings_vs_BAU_billion_baht", "#047857"),
-        (282, "2066 Active Bypassers (People)", "total_active_bypasser_patients", "#DC2626"),
-        (366, "2066 Active Multidisciplinary PC Teams", "Active_Multidisciplinary_PC_Teams", "#0F766E"),
+    # Upper Stage: ALL 5 DESIRABLE OUTCOME MINIMIZATION GOALS SIMULTANEOUSLY (x = 20..1580)
+    five_goals = [
+        (20, "Goal 1: Minimize Onset (/1k/yr)", "Cases/1k/yr", [
+            ("annual_T2DM_onset_rate_per_1000_at_risk", "#1D4ED8"),
+        ], [("monthly_new_T2DM_onset", "#2563EB")]),
+        (332, "Goal 2: Minimize PC Complications", "Cases/1k PC/yr", [
+            ("PC_complication_rate_per_1000_per_year", "#047857"),
+        ], [("monthly_DKA_admissions", "#B91C1C")]),
+        (644, "Goal 3: Minimize Bypassing (People)", "Bypasser People", [
+            ("total_active_bypasser_patients", "#DC2626"),
+        ], [("monthly_hospital_bypass_visits", "#D97706")]),
+        (956, "Goal 4: Minimize T2DM Expenditure", "Baht / month", [
+            ("total_monthly_T2DM_expenditure", "#0F172A"),
+        ], [("PV_Total_Health_System_Expenditure", "#0F172A")]),
+        (1268, "Goal 5: Minimize Bypass Cost", "Excess Baht/mo", [
+            ("excess_expenditure_from_bypassing_monthly", "#E11D48"),
+        ], [("hospital_bypass_OPD_cost_monthly", "#D97706")]),
     ]
-    for hy, hlbl, hent, hcol in hero_kpis:
-        L.append(f'\t\t\t\t<text_box font_size="9.5pt" font_weight="bold" font_color="#475569" appearance="transparent" uid="{nuid()}" x="1260" y="{hy}" width="305" height="20">{escape(hlbl)}</text_box>')
-        L.append(f'\t\t\t\t<numeric_display background="white" font_color="{hcol}" font_weight="bold" font_size="16pt" uid="{nuid()}" x="1260" y="{hy+20}" width="305" height="38" retain_ending_value="true" isee:navigate_to="false" show_name="false"><format precision="1" delimit_000s="true"/><entity name="{hent}"/></numeric_display>')
+    for gx, gtitle, gytitle, main_ent, alt_ent in five_goals:
+        L.append(f'\t\t\t\t<stacked_container uid="{nuid()}" x="{gx}" y="60" width="308" height="352" isee:appearance="dropdown">')
+        L.append(mk_graph(308, 352, gtitle, gytitle, main_ent))
+        L.append(mk_graph(308, 352, gtitle + " (Alt)", gytitle, alt_ent))
+        L.append('\t\t\t\t</stacked_container>')
+
+    # KPI Optimization Scoreboard Strip (y = 420..480)
+    hero_kpis = [
+        (20, "40-Yr Net Monetary Benefit (B Baht)", "net_monetary_benefit_billion_baht", "#1D4ED8"),
+        (332, "40-Yr Total Fiscal PV Savings (B Baht)", "net_PV_fiscal_savings_vs_BAU_billion_baht", "#047857"),
+        (644, "40-Yr Bypass Cost Savings [Goal 5] (B Baht)", "PV_bypass_cost_savings_billion_baht", "#E11D48"),
+        (956, "2066 Active Bypassers [Goal 3] (People)", "total_active_bypasser_patients", "#DC2626"),
+        (1268, "2066 Active Multidisciplinary PC Teams", "Active_Multidisciplinary_PC_Teams", "#0F766E"),
+    ]
+    for hx, hlbl, hent, hcol in hero_kpis:
+        L.append(f'\t\t\t\t<text_box font_size="8.5pt" font_weight="bold" font_color="#475569" appearance="transparent" uid="{nuid()}" x="{hx}" y="420" width="308" height="18">{escape(hlbl)}</text_box>')
+        L.append(f'\t\t\t\t<numeric_display background="#F8FAFC" font_color="{hcol}" font_weight="bold" font_size="13pt" uid="{nuid()}" x="{hx}" y="440" width="308" height="34" retain_ending_value="true" isee:navigate_to="false" show_name="false"><format precision="1" delimit_000s="true"/><entity name="{hent}"/></numeric_display>')
 
     # Lower En-ROADS Rotary Control Knob Deck (5 Policy & System Columns across y = 492..840)
     knob_cols = [

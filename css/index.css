@@ -259,24 +259,58 @@ html, body {
   display: block;
 }
 
-/* En-ROADS Upper Stage: 3 Comparative Charts + Right Headline Scoreboard */
+/* En-ROADS Upper Stage: 5 Simultaneous Minimization Goals + 6th Optimization Scoreboard (3x2 Grid) */
 .enroads-upper {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 310px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 14px;
 }
 
-@media (max-width: 1320px) {
+@media (max-width: 1180px) {
   .enroads-upper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 740px) {
   .enroads-upper {
     grid-template-columns: 1fr;
   }
+}
+
+.goal-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.goal-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.goal-tag.g2 { background: #ECFDF5; color: #047857; }
+.goal-tag.g3 { background: #FEF2F2; color: #DC2626; }
+.goal-tag.g4 { background: #F1F5F9; color: #0F172A; }
+.goal-tag.g5 { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+
+.goal-delta-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #ECFDF5;
+  color: #047857;
 }
 
 .chart-card {
@@ -289,24 +323,29 @@ html, body {
   flex-direction: column;
 }
 
+.chart-card.goal5-highlight {
+  border-color: #FDA4AF;
+  background: #FFFCFD;
+}
+
 .chart-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .chart-select {
   width: 100%;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-primary);
   background: var(--bg-subtle);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
-  padding: 5px 8px;
+  padding: 4px 7px;
   cursor: pointer;
 }
 
@@ -318,7 +357,7 @@ html, body {
 .chart-svg-wrap {
   position: relative;
   width: 100%;
-  height: 245px;
+  height: 182px;
 }
 
 .chart-svg-wrap svg {

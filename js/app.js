@@ -1,10 +1,8 @@
 import { simulateStellaModel, optimizePortfolio } from './model-engine.js';
 
-// Precompute Policy #0 (BAU) baseline once (every 3 months = 12 steps of dt=0.25 -> 161 points)
-const SAVE_STEP = 12;
+const SAVE_STEP = 12; // every 3 months (161 points over 2026-2066)
 const bauSeries = simulateStellaModel({}, SAVE_STEP);
 
-// Active Control State (En-ROADS style levers)
 const state = {
   p1On: 1, p1Budget: 1.4e9,
   p2On: 1, p2Budget: 4.0e9,
@@ -14,79 +12,122 @@ const state = {
   maintOn: 1,
   discountRate: 0.03,
   wtpPerQaly: 160000,
+  optObjective: '5goal',
   scrubYear: 2066,
-  chartVars: [
+  goalVars: [
     'annual_t2dm_onset_rate_per_1000_at_risk',
+    'pc_complication_rate_per_1000_per_year',
     'total_active_bypasser_patients',
-    'total_monthly_t2dm_expenditure'
+    'total_monthly_t2dm_expenditure',
+    'excess_expenditure_from_bypassing_monthly'
   ]
 };
 
-const METRICS = {
-  annual_t2dm_onset_rate_per_1000_at_risk: {
-    label: '1. T2DM Onset Rate (per 1,000 adults 35+/yr)',
-    unit: 'cases / 1k / yr', scale: 1, dec: 2, color: '#1D4ED8'
+// Strictly organized per-Goal options so ALL 5 GOALS are always visible simultaneously!
+const GOAL_DEFS = [
+  {
+    goalNum: 1,
+    tag: 'GOAL 1 · MINIMIZE ONSET',
+    options: {
+      annual_t2dm_onset_rate_per_1000_at_risk: {
+        label: '1. Minimize Preventable T2DM Onset (/1,000/yr)',
+        scale: 1, dec: 2, suffix: '', color: '#1D4ED8'
+      },
+      monthly_new_t2dm_onset: {
+        label: '1b. Monthly New T2DM Cases (k people/mo)',
+        scale: 1e-3, dec: 1, suffix: 'k', color: '#2563EB'
+      },
+      cumulative_new_t2dm_onset: {
+        label: '1c. Cumulative New T2DM Onset (Million)',
+        scale: 1e-6, dec: 2, suffix: 'M', color: '#1E40AF'
+      }
+    }
   },
-  monthly_new_t2dm_onset: {
-    label: '1b. Monthly New T2DM Onset (People/mo)',
-    unit: 'people / mo', scale: 1e-3, dec: 1, suffix: 'k', color: '#2563EB'
+  {
+    goalNum: 2,
+    tag: 'GOAL 2 · MINIMIZE PC COMPLICATIONS',
+    options: {
+      pc_complication_rate_per_1000_per_year: {
+        label: '2. Minimize Complications in PC (/1,000 PC/yr)',
+        scale: 1, dec: 1, suffix: '', color: '#047857'
+      },
+      gross_new_complications_in_pc: {
+        label: '2b. Monthly New Complications in PC (/mo)',
+        scale: 1, dec: 0, suffix: '', color: '#059669'
+      },
+      monthly_dka_admissions: {
+        label: '2c. Preventable DKA Admissions (/mo)',
+        scale: 1, dec: 0, suffix: '', color: '#B91C1C'
+      },
+      monthly_complication_episodes_all_settings: {
+        label: '2d. All-Settings Complications (k/mo)',
+        scale: 1e-3, dec: 2, suffix: 'k', color: '#DC2626'
+      }
+    }
   },
-  monthly_dka_admissions: {
-    label: '2. Preventable DKA Admissions (per month)',
-    unit: 'admissions / mo', scale: 1, dec: 0, color: '#B91C1C'
+  {
+    goalNum: 3,
+    tag: 'GOAL 3 · MINIMIZE BYPASSING',
+    options: {
+      total_active_bypasser_patients: {
+        label: '3. Minimize Active Bypassers [Stock 5 + Sub 4] (M)',
+        scale: 1e-6, dec: 2, suffix: 'M', color: '#DC2626'
+      },
+      habitual_bypassers_uncomplicated_t2dm_in_hospital_opd: {
+        label: '3b. Habitual Bypassers [Stock 5] (Million)',
+        scale: 1e-6, dec: 2, suffix: 'M', color: '#B91C1C'
+      },
+      episodic_bypassers_in_pc_panel: {
+        label: '3c. Episodic Walk-ins [Subset of Stock 4] (k)',
+        scale: 1e-3, dec: 0, suffix: 'k', color: '#EA580C'
+      },
+      monthly_hospital_bypass_visits: {
+        label: '3d. Monthly Hospital Bypass Visits (k/mo)',
+        scale: 1e-3, dec: 0, suffix: 'k', color: '#D97706'
+      }
+    }
   },
-  monthly_complication_episodes_all_settings: {
-    label: '2b. All Complication Episodes (per month)',
-    unit: 'episodes / mo', scale: 1e-3, dec: 2, suffix: 'k', color: '#DC2626'
+  {
+    goalNum: 4,
+    tag: 'GOAL 4 · MINIMIZE T2DM EXPENDITURE',
+    options: {
+      total_monthly_t2dm_expenditure: {
+        label: '4. Minimize Total PC + Hospital Spending (B/mo)',
+        scale: 1e-9, dec: 2, suffix: 'B', color: '#0F172A'
+      },
+      pv_total_health_system_expenditure: {
+        label: '4b. Cumulative 40-Yr PV Expenditure (Trillion)',
+        scale: 1e-12, dec: 2, suffix: 'T', color: '#1E293B'
+      },
+      hospital_total_expenditure_monthly: {
+        label: '4c. Monthly Hospital T2DM Spending (B/mo)',
+        scale: 1e-9, dec: 2, suffix: 'B', color: '#7F1D1D'
+      }
+    }
   },
-  controlled_glycemic_share_in_pc: {
-    label: '2c. Controlled HbA1c Share in PC (%)',
-    unit: '% controlled', scale: 100, dec: 1, suffix: '%', color: '#047857'
-  },
-  total_active_bypasser_patients: {
-    label: '3. Total Active Bypassers: Stock 5 + Sub 4 (M)',
-    unit: 'million people', scale: 1e-6, dec: 2, suffix: 'M', color: '#DC2626'
-  },
-  habitual_bypassers_uncomplicated_t2dm_in_hospital_opd: {
-    label: '3b. Habitual Bypassers [Stock 5] (Million)',
-    unit: 'million people', scale: 1e-6, dec: 2, suffix: 'M', color: '#DC2626'
-  },
-  episodic_bypassers_in_pc_panel: {
-    label: '3c. Episodic Walk-in Bypassers [Sub 4] (k)',
-    unit: 'thousand people', scale: 1e-3, dec: 0, suffix: 'k', color: '#EA580C'
-  },
-  appropriate_pc_panel_uncomplicated_t2dm: {
-    label: '3d. Appropriate PC Panel [Stock 4] (Million)',
-    unit: 'million people', scale: 1e-6, dec: 2, suffix: 'M', color: '#047857'
-  },
-  monthly_hospital_bypass_visits: {
-    label: '3e. Monthly Hospital Bypass Visits (k/mo)',
-    unit: 'thousand visits/mo', scale: 1e-3, dec: 0, suffix: 'k', color: '#D97706'
-  },
-  total_monthly_t2dm_expenditure: {
-    label: '4. Total Monthly T2DM Expenditure (B baht/mo)',
-    unit: 'billion baht / mo', scale: 1e-9, dec: 2, suffix: 'B', color: '#0F172A'
-  },
-  hospital_bypass_opd_cost_monthly: {
-    label: '4b. Hospital Bypass OPD Cost (M baht/mo)',
-    unit: 'million baht / mo', scale: 1e-6, dec: 0, suffix: 'M', color: '#D97706'
-  },
-  esrd_patients_in_specialist_care: {
-    label: '4c. ESRD Dialysis Cohort Size (k People)',
-    unit: 'thousand people', scale: 1e-3, dec: 1, suffix: 'k', color: '#7F1D1D'
-  },
-  active_multidisciplinary_pc_teams: {
-    label: '5. Active Multidisciplinary PC Teams',
-    unit: 'teams', scale: 1, dec: 0, color: '#047857'
-  },
-  patient_trust_in_primary_care: {
-    label: '5b. Patient Trust in Primary Care (%)',
-    unit: '% index', scale: 100, dec: 1, suffix: '%', color: '#7C3AED'
-  },
-  cross_setting_care_integration: {
-    label: '5c. Cross-Setting Care Integration (%)',
-    unit: '% index', scale: 100, dec: 1, suffix: '%', color: '#6D28D9'
+  {
+    goalNum: 5,
+    tag: 'GOAL 5 · ลดค่าใช้จ่ายจากการลด BYPASSING',
+    options: {
+      excess_expenditure_from_bypassing_monthly: {
+        label: '5. Minimize Excess Cost from Bypassing (M baht/mo)',
+        scale: 1e-6, dec: 0, suffix: 'M', color: '#BE123C'
+      },
+      hospital_bypass_opd_cost_monthly: {
+        label: '5b. Total Hospital Bypass OPD Spending (M baht/mo)',
+        scale: 1e-6, dec: 0, suffix: 'M', color: '#D97706'
+      },
+      pv_excess_bypass_expenditure: {
+        label: '5c. Cumulative PV Excess Bypass Cost (B baht)',
+        scale: 1e-9, dec: 1, suffix: 'B', color: '#9F1239'
+      }
+    }
   }
+];
+
+const EXTRA_METRICS = {
+  hospital_bypass_opd_cost_monthly: { scale: 1e-6, dec: 0, suffix: 'M', color: '#D97706' },
+  esrd_patients_in_specialist_care: { scale: 1e-3, dec: 1, suffix: 'k', color: '#7F1D1D' }
 };
 
 const KNOB_CONFIGS = [
@@ -137,7 +178,6 @@ function buildOverrides() {
   };
 }
 
-// Polar helper for SVG Rotary Knob arc (-135 deg to +135 deg)
 function polar(cx, cy, r, deg) {
   const rad = ((deg - 90) * Math.PI) / 180;
   return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
@@ -154,8 +194,7 @@ function arcPath(cx, cy, r, startDeg, endDeg) {
 function renderRotaryKnobSVG(cfg) {
   const val = state[cfg.valKey];
   const frac = Math.max(0, Math.min(1, (val - cfg.min) / (cfg.max - cfg.min)));
-  const startDeg = -135;
-  const endDeg = 135;
+  const startDeg = -135, endDeg = 135;
   const curDeg = startDeg + frac * 270;
   const cx = 48, cy = 48, rTrack = 37, rBody = 27;
 
@@ -214,9 +253,7 @@ function attachKnobInteractions() {
     const knobEl = document.getElementById(`knob-${cfg.id}`);
     if (!knobEl) continue;
 
-    let dragging = false;
-    let startY = 0;
-    let startVal = 0;
+    let dragging = false, startY = 0, startVal = 0;
 
     knobEl.addEventListener('pointerdown', e => {
       dragging = true;
@@ -237,10 +274,7 @@ function attachKnobInteractions() {
     });
 
     knobEl.addEventListener('pointerup', () => { dragging = false; });
-    knobEl.addEventListener('dblclick', () => {
-      state[cfg.valKey] = cfg.def;
-      updateSimulation();
-    });
+    knobEl.addEventListener('dblclick', () => { state[cfg.valKey] = cfg.def; updateSimulation(); });
 
     knobEl.addEventListener('wheel', e => {
       e.preventDefault();
@@ -251,35 +285,27 @@ function attachKnobInteractions() {
       updateSimulation();
     }, { passive: false });
 
-    const btnMinus = document.getElementById(`minus-${cfg.id}`);
-    const btnPlus = document.getElementById(`plus-${cfg.id}`);
-    if (btnMinus) btnMinus.addEventListener('click', () => {
+    document.getElementById(`minus-${cfg.id}`)?.addEventListener('click', () => {
       state[cfg.valKey] = Math.max(cfg.min, Number((state[cfg.valKey] - cfg.step).toFixed(6)));
       updateSimulation();
     });
-    if (btnPlus) btnPlus.addEventListener('click', () => {
+    document.getElementById(`plus-${cfg.id}`)?.addEventListener('click', () => {
       if (cfg.switchKey && !state[cfg.switchKey]) state[cfg.switchKey] = 1;
       state[cfg.valKey] = Math.min(cfg.max, Number((state[cfg.valKey] + cfg.step).toFixed(6)));
       updateSimulation();
     });
 
-    const slider = document.getElementById(`range-${cfg.id}`);
-    if (slider) {
-      slider.addEventListener('input', e => {
-        if (cfg.switchKey && !state[cfg.switchKey]) state[cfg.switchKey] = 1;
-        state[cfg.valKey] = parseFloat(e.target.value);
-        updateSimulation();
-      });
-    }
+    document.getElementById(`range-${cfg.id}`)?.addEventListener('input', e => {
+      if (cfg.switchKey && !state[cfg.switchKey]) state[cfg.switchKey] = 1;
+      state[cfg.valKey] = parseFloat(e.target.value);
+      updateSimulation();
+    });
 
     if (cfg.switchKey) {
-      const sw = document.getElementById(`sw-${cfg.id}`);
-      if (sw) {
-        sw.addEventListener('change', e => {
-          state[cfg.switchKey] = e.target.checked ? 1 : 0;
-          updateSimulation();
-        });
-      }
+      document.getElementById(`sw-${cfg.id}`)?.addEventListener('change', e => {
+        state[cfg.switchKey] = e.target.checked ? 1 : 0;
+        updateSimulation();
+      });
     }
   }
 
@@ -293,14 +319,13 @@ function attachKnobInteractions() {
   });
 }
 
-// Render En-ROADS Comparative SVG Time-Series Chart
-function renderLineChart(containerId, footerId, varKey) {
-  const meta = METRICS[varKey];
+// Render Comparative Minimization Chart with Shaded Avoided/Saved Wedge!
+function renderMinimizationChart(containerId, footerId, pillId, varKey, meta) {
   const host = document.getElementById(containerId);
   if (!host || !meta) return;
 
-  const W = 400, H = 235;
-  const padL = 46, padR = 14, padT = 14, padB = 26;
+  const W = 400, H = 178;
+  const padL = 46, padR = 12, padT = 10, padB = 24;
   const gw = W - padL - padR, gh = H - padT - padB;
 
   let maxV = 0;
@@ -309,54 +334,75 @@ function renderLineChart(containerId, footerId, varKey) {
   const yMax = maxV <= 0 ? 1 : maxV * 1.14;
   const yMin = 0;
 
-  const toPts = series => series.map(pt => {
+  const xyPairs = series => series.map(pt => {
     const x = padL + ((pt.year - 2026) / 40) * gw;
     const v = Math.max(yMin, Math.min(yMax, pt[varKey] * meta.scale));
     const y = padT + gh - ((v - yMin) / (yMax - yMin)) * gh;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(' ');
+    return [x, y];
+  });
+
+  const bauXY = xyPairs(currentBauCustom);
+  const simXY = xyPairs(currentSeries);
+
+  const bauPtsStr = bauXY.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const simPtsStr = simXY.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+  // Polygon between BAU curve and Sim curve showing the minimized/saved wedge!
+  const wedgePts = [
+    ...bauXY.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`),
+    ...[...simXY].reverse().map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)
+  ].join(' ');
 
   let grid = '';
-  for (let i = 0; i <= 4; i++) {
-    const yv = yMin + ((yMax - yMin) * i) / 4;
-    const yp = padT + gh - (i / 4) * gh;
+  for (let i = 0; i <= 3; i++) {
+    const yv = yMin + ((yMax - yMin) * i) / 3;
+    const yp = padT + gh - (i / 3) * gh;
     grid += `<line x1="${padL}" y1="${yp.toFixed(1)}" x2="${padL + gw}" y2="${yp.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
-    grid += `<text x="${padL - 6}" y="${(yp + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748B" font-family="JetBrains Mono, monospace">${yv.toFixed(meta.dec)}${meta.suffix || ''}</text>`;
+    grid += `<text x="${padL - 6}" y="${(yp + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748B" font-family="JetBrains Mono, monospace">${yv.toFixed(meta.dec)}${meta.suffix || ''}</text>`;
   }
 
   for (const yr of [2026, 2036, 2046, 2056, 2066]) {
     const xp = padL + ((yr - 2026) / 40) * gw;
-    grid += `<text x="${xp.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#64748B">${yr}</text>`;
+    grid += `<text x="${xp.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="#64748B">${yr}</text>`;
   }
-
-  host.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}">
-      ${grid}
-      <rect x="${padL}" y="${padT}" width="${gw}" height="${gh}" fill="none" stroke="#CBD5E1" stroke-width="1"/>
-      <polyline fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" points="${toPts(currentBauCustom)}"/>
-      <polyline fill="none" stroke="${meta.color}" stroke-width="2.8" points="${toPts(currentSeries)}"/>
-    </svg>
-  `;
 
   const bauEnd = currentBauCustom[currentBauCustom.length - 1][varKey] * meta.scale;
   const simEnd = currentSeries[currentSeries.length - 1][varKey] * meta.scale;
   const pct = bauEnd !== 0 ? ((simEnd - bauEnd) / bauEnd) * 100 : 0;
+  const isBetter = pct <= 0.05;
+  const wedgeFill = isBetter ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.12)';
+
+  host.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}">
+      ${grid}
+      <polygon points="${wedgePts}" fill="${wedgeFill}"/>
+      <rect x="${padL}" y="${padT}" width="${gw}" height="${gh}" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+      <polyline fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" points="${bauPtsStr}"/>
+      <polyline fill="none" stroke="${meta.color}" stroke-width="2.7" points="${simPtsStr}"/>
+    </svg>
+  `;
+
   const sign = pct > 0 ? '+' : '';
   const foot = document.getElementById(footerId);
   if (foot) {
     foot.innerHTML = `
       <span>BAU 2066: <strong>${bauEnd.toFixed(meta.dec)}${meta.suffix || ''}</strong></span>
-      <span style="color:${meta.color}">Policy 2066: <strong>${simEnd.toFixed(meta.dec)}${meta.suffix || ''}</strong> (${sign}${pct.toFixed(1)}%)</span>
+      <span style="color:${meta.color}">Policy 2066: <strong>${simEnd.toFixed(meta.dec)}${meta.suffix || ''}</strong></span>
     `;
+  }
+
+  const pill = document.getElementById(pillId);
+  if (pill) {
+    pill.textContent = `${sign}${pct.toFixed(1)}% vs BAU`;
+    pill.style.background = pct <= -0.1 ? '#ECFDF5' : (pct > 0.1 ? '#FEF2F2' : '#F1F5F9');
+    pill.style.color = pct <= -0.1 ? '#047857' : (pct > 0.1 ? '#DC2626' : '#475569');
   }
 }
 
-// Render Tab 2: Live Interactive Bypasser Stock-and-Flow Diagram (exact Stella convention!)
 function renderBypasserSFD() {
   const svgHost = document.getElementById('sfd-live-svg');
   if (!svgHost) return;
 
-  // Find snapshot closest to state.scrubYear
   let snap = currentSeries[currentSeries.length - 1];
   let minDiff = 999;
   for (const pt of currentSeries) {
@@ -376,41 +422,33 @@ function renderBypasserSFD() {
         <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#94A3B8"/></marker>
       </defs>
 
-      <!-- Top Entry Bypassing Orthogonal Pipe -->
       <path d="M 555 155 L 555 68 L 1085 68 L 1085 155" fill="none" stroke="#DC2626" stroke-width="3" marker-end="url(#arr-red)"/>
       <circle cx="820" cy="68" r="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
       <text x="820" y="48" text-anchor="middle" font-size="11.5" fill="#DC2626" font-weight="600">entry bypassing at diagnosis (${fmtK(snap.entry_bypassing_at_diagnosis)}/mo)</text>
 
-      <!-- Stock 1: Normoglycemic -->
       <rect x="30" y="160" width="165" height="90" rx="3" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
       <text x="112" y="192" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Normoglycemic</text>
       <text x="112" y="209" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">Adults 35 Plus</text>
       <text x="112" y="233" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A" font-family="JetBrains Mono, monospace">${fmtM(snap.normoglycemic_adults_35_plus)}</text>
 
-      <!-- Flow 1->2 -->
       <line x1="195" y1="205" x2="255" y2="205" stroke="#1E40AF" stroke-width="2.5" marker-end="url(#arr-blue)"/>
 
-      <!-- Stock 2: Prediabetes IFG -->
       <rect x="260" y="160" width="165" height="90" rx="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
       <text x="342" y="192" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563EB">Adults With</text>
       <text x="342" y="209" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563EB">Prediabetes IFG</text>
       <text x="342" y="233" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A" font-family="JetBrains Mono, monospace">${fmtM(snap.adults_with_prediabetes_ifg)}</text>
 
-      <!-- Flow 2->3 -->
       <line x1="425" y1="205" x2="480" y2="205" stroke="#1E40AF" stroke-width="2.5" marker-end="url(#arr-blue)"/>
 
-      <!-- Stock 3: Undiagnosed T2DM -->
       <rect x="485" y="160" width="150" height="90" rx="3" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
       <text x="560" y="192" text-anchor="middle" font-size="12.5" font-weight="700" fill="#D97706">Undiagnosed</text>
       <text x="560" y="209" text-anchor="middle" font-size="12.5" font-weight="700" fill="#D97706">T2DM</text>
       <text x="560" y="233" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A" font-family="JetBrains Mono, monospace">${fmtM(snap.undiagnosed_t2dm)}</text>
 
-      <!-- Flow 3->4: diagnosing into primary care -->
       <line x1="635" y1="205" x2="725" y2="205" stroke="#047857" stroke-width="2.8" marker-end="url(#arr-green)"/>
       <circle cx="680" cy="205" r="9" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
       <text x="680" y="232" text-anchor="middle" font-size="10.5" fill="#047857">diagnosing into PC</text>
 
-      <!-- STOCK 4: Appropriate PC Panel (GREEN) -->
       <rect x="730" y="118" width="190" height="24" rx="4" fill="#ECFDF5" stroke="#047857" stroke-width="1"/>
       <text x="825" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">STOCK 4: Appropriate PC Panel</text>
       <rect x="730" y="155" width="190" height="100" rx="3" fill="#FFFFFF" stroke="#047857" stroke-width="2.6"/>
@@ -418,7 +456,6 @@ function renderBypasserSFD() {
       <text x="825" y="203" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">Uncomplicated T2DM</text>
       <text x="825" y="232" text-anchor="middle" font-size="15" font-weight="800" fill="#047857" font-family="JetBrains Mono, monospace">${fmtM(snap.appropriate_pc_panel_uncomplicated_t2dm)}</text>
 
-      <!-- Bi-directional Flows 4 <-> 5 -->
       <line x1="920" y1="184" x2="1002" y2="184" stroke="#DC2626" stroke-width="2.6" marker-end="url(#arr-red)"/>
       <circle cx="961" cy="184" r="8.5" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
       <text x="961" y="169" text-anchor="middle" font-size="10.5" fill="#DC2626" font-weight="600">switching to bypass (${fmtK(snap.switching_from_pc_to_habitual_hospital_bypass)}/mo)</text>
@@ -427,7 +464,6 @@ function renderBypasserSFD() {
       <circle cx="967" cy="226" r="8.5" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
       <text x="967" y="249" text-anchor="middle" font-size="10.5" fill="#047857" font-weight="600">counter referring (${fmtK(snap.counter_referring_bypassers_back_to_pc)}/mo)</text>
 
-      <!-- STOCK 5: HABITUAL BYPASSERS (RED) -->
       <rect x="1010" y="118" width="235" height="24" rx="4" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2"/>
       <text x="1127" y="134" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">BYPASSER GROUP A (STOCK 5 — 100%)</text>
       <rect x="1010" y="155" width="235" height="100" rx="3" fill="#FFF5F5" stroke="#DC2626" stroke-width="2.8"/>
@@ -435,20 +471,17 @@ function renderBypasserSFD() {
       <text x="1127" y="199" text-anchor="middle" font-size="12" font-weight="700" fill="#DC2626">Uncomplicated T2DM in OPD</text>
       <text x="1127" y="232" text-anchor="middle" font-size="16" font-weight="800" fill="#DC2626" font-family="JetBrains Mono, monospace">${fmtM(snap.habitual_bypassers_uncomplicated_t2dm_in_hospital_opd)}</text>
 
-      <!-- BYPASSER GROUP B: Episodic Walk-in Converter Below Stock 4 -->
       <path d="M 790 255 Q 760 315 660 330" fill="none" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
       <circle cx="640" cy="335" r="16" fill="#FFF7ED" stroke="#EA580C" stroke-width="2.2"/>
       <text x="640" y="368" text-anchor="middle" font-size="11.5" font-weight="700" fill="#EA580C">episodic bypassers in PC panel</text>
       <text x="640" y="384" text-anchor="middle" font-size="12" font-weight="800" fill="#EA580C" font-family="JetBrains Mono, monospace">[Subset of Stock 4]: ${fmtK(snap.episodic_bypassers_in_pc_panel)} people</text>
 
-      <!-- Stock 6: Complex T2DM Co-Managed in PC -->
       <line x1="825" y1="255" x2="825" y2="395" stroke="#0D9488" stroke-width="2.4" marker-end="url(#arr-green)"/>
       <rect x="730" y="400" width="190" height="92" rx="3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
       <text x="825" y="428" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488">Complex T2DM Co Managed</text>
       <text x="825" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488">in Primary Care [Stock 6]</text>
       <text x="825" y="470" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A" font-family="JetBrains Mono, monospace">${fmtM(snap.complex_t2dm_co_managed_in_primary_care)} (NOT Bypass)</text>
 
-      <!-- Stock 7: Appropriate Specialist Care & ESRD -->
       <line x1="1095" y1="255" x2="1095" y2="395" stroke="#DC2626" stroke-width="2.4" marker-end="url(#arr-red)"/>
       <line x1="1165" y1="400" x2="1165" y2="262" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="4,3" marker-end="url(#arr-red)"/>
       <text x="1225" y="332" text-anchor="middle" font-size="10" fill="#991B1B" font-weight="600">retaining stabilized</text>
@@ -459,11 +492,10 @@ function renderBypasserSFD() {
       <text x="1127" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#7F1D1D">Complex &amp; ESRD [Stock 7]</text>
       <text x="1127" y="470" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A" font-family="JetBrains Mono, monospace">${fmtM(snap.appropriate_specialist_care_complex_t2dm_and_esrd)} (NOT Bypass)</text>
 
-      <!-- Total Active Bypassers Summary Box (Bottom Left) -->
       <rect x="30" y="395" width="490" height="98" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
-      <text x="48" y="422" font-size="12.5" font-weight="800" fill="#991B1B">YEAR ${Math.round(snap.year)} TOTAL ACTIVE BYPASSERS (Stock 5 + Subset of Stock 4):</text>
-      <text x="48" y="452" font-size="22" font-weight="800" fill="#DC2626" font-family="JetBrains Mono, monospace">${fmtM(snap.total_active_bypasser_patients)} people (${fmtK(snap.monthly_hospital_bypass_visits)} visits/mo)</text>
-      <text x="48" y="476" font-size="11.5" fill="#475569">Patient trust: ${(snap.patient_trust_in_primary_care * 100).toFixed(0)}% · POCT teams: ${(snap.poct_equipped_team_share * 100).toFixed(0)}% · Cross-setting integration: ${(snap.cross_setting_care_integration * 100).toFixed(0)}%</text>
+      <text x="48" y="420" font-size="12" font-weight="800" fill="#991B1B">YEAR ${Math.round(snap.year)} BYPASSERS &amp; EXCESS BYPASS COST (Goals 3 &amp; 5):</text>
+      <text x="48" y="448" font-size="20" font-weight="800" fill="#DC2626" font-family="JetBrains Mono, monospace">${fmtM(snap.total_active_bypasser_patients)} people · ${(snap.excess_expenditure_from_bypassing_monthly / 1e6).toFixed(0)}M baht/mo excess</text>
+      <text x="48" y="474" font-size="11.5" fill="#475569">Patient trust: ${(snap.patient_trust_in_primary_care * 100).toFixed(0)}% · POCT teams: ${(snap.poct_equipped_team_share * 100).toFixed(0)}% · Cross-setting integration: ${(snap.cross_setting_care_integration * 100).toFixed(0)}%</text>
     </svg>
   `;
 }
@@ -471,7 +503,6 @@ function renderBypasserSFD() {
 function updateSimulation() {
   syncKnobsUI();
 
-  // Recompute BAU if discount rate changed so comparison uses identical discount rate!
   currentBauCustom = Math.abs(state.discountRate - 0.03) < 1e-6
     ? bauSeries
     : simulateStellaModel({ annual_discount_rate: state.discountRate }, SAVE_STEP);
@@ -482,6 +513,7 @@ function updateSimulation() {
   const sEnd = currentSeries[currentSeries.length - 1];
 
   const pvSaveB = (bEnd.pv_total_health_system_expenditure - sEnd.pv_total_health_system_expenditure) / 1e9;
+  const pvBypassSaveB = (bEnd.pv_excess_bypass_expenditure - sEnd.pv_excess_bypass_expenditure) / 1e9;
   const qalyGainM = (sEnd.pv_cohort_qalys - bEnd.pv_cohort_qalys) / 1e6;
   const nmbB = ((sEnd.pv_cohort_qalys - bEnd.pv_cohort_qalys) * state.wtpPerQaly +
     (bEnd.pv_total_health_system_expenditure - sEnd.pv_total_health_system_expenditure)) / 1e9;
@@ -493,7 +525,6 @@ function updateSimulation() {
     (state.p4On ? state.p4Budget : 0)
   ) / 1e9;
 
-  // Find monthly expenditure break-even year
   let breakEven = '—';
   for (let i = 4; i < currentSeries.length; i++) {
     if (annSpendB > 0 && currentSeries[i].total_monthly_t2dm_expenditure < currentBauCustom[i].total_monthly_t2dm_expenditure) {
@@ -511,40 +542,46 @@ function updateSimulation() {
   savEl.textContent = `${pvSaveB >= 0 ? '+' : ''}${pvSaveB.toFixed(1)}B`;
   savEl.style.color = pvSaveB >= 0 ? '#047857' : '#DC2626';
 
+  const bypSavEl = document.getElementById('kpi-bypass-savings');
+  if (bypSavEl) {
+    bypSavEl.textContent = `${pvBypassSaveB >= 0 ? '+' : ''}${pvBypassSaveB.toFixed(1)}B`;
+    bypSavEl.style.color = pvBypassSaveB >= 0 ? '#BE123C' : '#64748B';
+  }
+
   document.getElementById('kpi-qalys').textContent = `${qalyGainM >= 0 ? '+' : ''}${qalyGainM.toFixed(2)}M`;
-  document.getElementById('kpi-bypassers').textContent = `${(sEnd.total_active_bypasser_patients / 1e6).toFixed(2)}M`;
   document.getElementById('kpi-breakeven').textContent = breakEven;
   document.getElementById('kpi-onset-prevented').textContent =
     `${((bEnd.cumulative_new_t2dm_onset - sEnd.cumulative_new_t2dm_onset) / 1e6).toFixed(2)}M`;
   document.getElementById('kpi-dka-cut').textContent =
     `${(((sEnd.monthly_dka_admissions - bEnd.monthly_dka_admissions) / bEnd.monthly_dka_admissions) * 100).toFixed(1)}%`;
 
-  renderLineChart('chart-box-0', 'chart-foot-0', state.chartVars[0]);
-  renderLineChart('chart-box-1', 'chart-foot-1', state.chartVars[1]);
-  renderLineChart('chart-box-2', 'chart-foot-2', state.chartVars[2]);
+  // Render ALL 5 GOALS simultaneously!
+  GOAL_DEFS.forEach((g, idx) => {
+    const vKey = state.goalVars[idx];
+    const meta = g.options[vKey];
+    renderMinimizationChart(`goal-box-${idx}`, `goal-foot-${idx}`, `goal-pill-${idx}`, vKey, meta);
+  });
 
-  // Cost breakdown charts on Tab 3
-  renderLineChart('cost-chart-0', 'cost-foot-0', 'hospital_bypass_opd_cost_monthly');
-  renderLineChart('cost-chart-1', 'cost-foot-1', 'esrd_patients_in_specialist_care');
+  // Tab 3 auxiliary charts
+  renderMinimizationChart('cost-chart-0', 'cost-foot-0', 'cost-pill-0', 'hospital_bypass_opd_cost_monthly', EXTRA_METRICS.hospital_bypass_opd_cost_monthly);
+  renderMinimizationChart('cost-chart-1', 'cost-foot-1', 'cost-pill-1', 'esrd_patients_in_specialist_care', EXTRA_METRICS.esrd_patients_in_specialist_care);
 
   renderBypasserSFD();
 }
 
 function initSelectorsAndTabs() {
-  // Populate 3 En-ROADS chart dropdowns
-  [0, 1, 2].forEach(idx => {
-    const sel = document.getElementById(`chart-sel-${idx}`);
+  GOAL_DEFS.forEach((g, idx) => {
+    const sel = document.getElementById(`goal-sel-${idx}`);
     if (!sel) return;
-    sel.innerHTML = Object.entries(METRICS)
-      .map(([k, m]) => `<option value="${k}" ${state.chartVars[idx] === k ? 'selected' : ''}>${m.label}</option>`)
+    sel.innerHTML = Object.entries(g.options)
+      .map(([k, m]) => `<option value="${k}" ${state.goalVars[idx] === k ? 'selected' : ''}>${m.label}</option>`)
       .join('');
     sel.addEventListener('change', e => {
-      state.chartVars[idx] = e.target.value;
+      state.goalVars[idx] = e.target.value;
       updateSimulation();
     });
   });
 
-  // Navigation tabs
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -554,7 +591,6 @@ function initSelectorsAndTabs() {
     });
   });
 
-  // Scenario Preset Buttons
   document.getElementById('btn-preset-bau')?.addEventListener('click', () => {
     Object.assign(state, { p1On: 0, p2On: 0, p3On: 0, p4On: 0, backfillOn: 1, maintOn: 1 });
     updateSimulation();
@@ -582,14 +618,21 @@ function initSelectorsAndTabs() {
     updateSimulation();
   });
 
+  const optModeSel = document.getElementById('opt-objective-sel');
+  if (optModeSel) {
+    optModeSel.addEventListener('change', e => {
+      state.optObjective = e.target.value;
+    });
+  }
+
   document.getElementById('btn-auto-opt')?.addEventListener('click', () => {
-    const curTotal = Math.max(4e9,
+    const curSum =
       (state.p1On ? state.p1Budget : 0) +
       (state.p2On ? state.p2Budget : 0) +
       (state.p3On ? state.p3Budget : 0) +
-      (state.p4On ? state.p4Budget : 0) || 12e9
-    );
-    const res = optimizePortfolio(curTotal, 'nmb', {
+      (state.p4On ? state.p4Budget : 0);
+    const budgetEnvelope = curSum >= 4e9 ? curSum : 12e9;
+    const res = optimizePortfolio(budgetEnvelope, state.optObjective, {
       subsidized_backfill_enabled: state.backfillOn ? 1 : 0,
       recurring_maintenance_and_it_enabled: state.maintOn ? 1 : 0,
       annual_discount_rate: state.discountRate

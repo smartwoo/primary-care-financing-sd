@@ -199,9 +199,15 @@ STOCKS = [
     ),
     dict(
         name="PV Cohort\nQALYs",
-        eqn="0", units="QALY", x=4960, y=4040, color="#047857", sector=5,
+        eqn="0", units="QALY", x=4820, y=4040, color="#047857", sector=5,
         inflows=["accumulating_discounted_QALYs"], outflows=[],
         doc="Present Value (discounted at 3%/year) of quality-adjusted life years lived by the Thai adult 35+ cohort."
+    ),
+    dict(
+        name="PV Excess Bypass\nExpenditure",
+        eqn="0", units="Baht", x=5520, y=4040, color="#DC2626", sector=5,
+        inflows=["accumulating_discounted_bypass_excess"], outflows=[],
+        doc="Outcome 5 integral: Present Value (discounted at 3%/year) of avoidable excess healthcare expenditure caused by hospital OPD bypassing vs Primary Care."
     ),
 ]
 
@@ -416,9 +422,12 @@ FLOWS = [
     dict(name="accumulating discounted\nexpenditure", units="Baht/Months", x=3790, y=4040, lside="bottom",
          pts=[(3600,4040),(3982,4040)], sector=5,
          eqn="total_monthly_T2DM_expenditure*discount_factor", doc="Discounted monthly health expenditure flow."),
-    dict(name="accumulating\ndiscounted QALYs", units="QALY/Months", x=4670, y=4040, lside="bottom",
-         pts=[(4480,4040),(4862,4040)], sector=5,
+    dict(name="accumulating\ndiscounted QALYs", units="QALY/Months", x=4550, y=4040, lside="bottom",
+         pts=[(4380,4040),(4722,4040)], sector=5,
          eqn="monthly_cohort_QALYs*discount_factor", doc="Discounted monthly cohort QALY flow."),
+    dict(name="accumulating discounted\nbypass excess", units="Baht/Months", x=5240, y=4040, lside="bottom",
+         pts=[(5060,4040),(5422,4040)], sector=5,
+         eqn="excess_expenditure_from_bypassing_monthly*discount_factor", doc="Discounted monthly excess expenditure caused by hospital bypassing."),
 ]
 
 # ==============================================================================
@@ -871,6 +880,14 @@ AUXS = [
     dict(name="net monetary benefit\nbillion baht", units="Dimensionless", x=5040, y=4680, lside="bottom", sector=5,
          eqn="SAFEDIV((PV_Cohort_QALYs-BAU_reference_PV_QALYs)*Thai_HTA_WTP_per_QALY+(BAU_reference_PV_expenditure-PV_Total_Health_System_Expenditure),billion_baht_scale)",
          doc="Policy Optimization Objective (Payoff): 40-year Net Monetary Benefit vs BAU in billion baht at 160,000 baht/QALY."),
+    dict(name="excess expenditure from\nbypassing monthly", units="Baht/Months", x=5340, y=4260, lside="bottom", sector=5,
+         eqn="monthly_hospital_bypass_visits*(hospital_bypass_visit_cost-PC_routine_visit_cost)",
+         doc="Desirable Outcome #5 Headline Indicator to Minimize: Monthly avoidable excess expenditure caused by hospital OPD bypassing vs Primary Care (770 baht excess cost per bypass visit)."),
+    dict(name="BAU reference PV\nexcess bypass cost", eqn="218000000000", units="Baht", x=5340, y=4480, lside="bottom", sector=5,
+         doc="Exact 40-year discounted PV Excess Bypass Expenditure under Policy #0 (BAU; dynamically verified at build time)."),
+    dict(name="PV bypass cost savings\nbillion baht", units="Dimensionless", x=5420, y=4680, lside="bottom", sector=5,
+         eqn="SAFEDIV(BAU_reference_PV_excess_bypass_cost-PV_Excess_Bypass_Expenditure,billion_baht_scale)",
+         doc="40-year discounted cumulative cost savings achieved specifically from reducing bypassing (billion baht)."),
 ]
 
 # ==============================================================================
@@ -1540,12 +1557,15 @@ m_tmp = XmileModel(OUT_PATH)
 bau_snap = m_tmp.simulate(save_every=480)[-1][1]
 exact_bau_pv_exp  = f"{bau_snap['pv_total_health_system_expenditure']:.2f}"
 exact_bau_pv_qaly = f"{bau_snap['pv_cohort_qalys']:.2f}"
+exact_bau_pv_byp  = f"{bau_snap['pv_excess_bypass_expenditure']:.2f}"
 for a in AUXS:
     if cid(a['name']) == 'BAU_reference_PV_expenditure':
         a['eqn'] = exact_bau_pv_exp
     elif cid(a['name']) == 'BAU_reference_PV_QALYs':
         a['eqn'] = exact_bau_pv_qaly
+    elif cid(a['name']) == 'BAU_reference_PV_excess_bypass_cost':
+        a['eqn'] = exact_bau_pv_byp
 
 sz, n_al, n_cn = write_stmx()
 print(f"Successfully built {OUT_PATH} ({sz:,} bytes, {n_al} aliases, {n_cn} connectors)")
-print(f"Calibrated exact BAU Reference PV_Exp = {exact_bau_pv_exp} Baht, PV_QALYs = {exact_bau_pv_qaly} QALYs")
+print(f"Calibrated exact BAU PV_Exp = {exact_bau_pv_exp}, PV_QALYs = {exact_bau_pv_qaly}, PV_BypassExcess = {exact_bau_pv_byp}")
